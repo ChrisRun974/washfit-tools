@@ -89,16 +89,16 @@ function setupApply(S, label) {
   });
   W.SETUP_UNMATCHED = unmatched;
   // the level shown names tab L2, and replaces the word "district" in the interface texts
-  if (!W._T0) W._T0 = { en: Object.assign({}, T.en), nl: Object.assign({}, T.nl) };
-  ['en', 'nl'].forEach((lg) => Object.assign(T[lg], W._T0[lg]));
-  if (!/^district$/i.test(S.shown)) {
+  if (!W._T0) W._T0 = { en: Object.assign({}, T.en), nl: Object.assign({}, T.nl), es: Object.assign({}, T.es) };
+  ['en', 'nl', 'es'].forEach((lg) => Object.assign(T[lg], W._T0[lg]));
+  if (!/^(district|distrito)$/i.test(S.shown)) {
     const L = S.shown, l = L.toLowerCase(), Ls = /s$/i.test(L) ? L : L + 's', ls = Ls.toLowerCase();
-    ['en', 'nl'].forEach((lg) => Object.keys(T[lg]).forEach((k) => {
+    ['en', 'nl', 'es'].forEach((lg) => Object.keys(T[lg]).forEach((k) => {
       const v = T[lg][k]; if (typeof v !== 'string') return;
-      T[lg][k] = v.replace(/\bDistricts\b|\bDistricten\b/g, Ls).replace(/\bdistricts\b|\bdistricten\b/g, ls).replace(/\bDistrict\b/g, L).replace(/\bdistrict\b/g, l);
+      T[lg][k] = v.replace(/\bDistricts\b|\bDistricten\b|\bDistritos\b/g, Ls).replace(/\bdistricts\b|\bdistricten\b|\bdistritos\b/g, ls).replace(/\bDistrict\b|\bDistrito\b/g, L).replace(/\bdistrict\b|\bdistrito\b/g, l);
     }));
   }
-  T.en.tab_district = S.shown; T.nl.tab_district = S.shown;
+  T.en.tab_district = S.shown; T.nl.tab_district = S.shown; T.es.tab_district = S.shown;
   document.querySelectorAll('[data-i18n]').forEach((e) => { const v = t(e.dataset.i18n); if (v && v !== e.dataset.i18n) e.textContent = v; });
   document.querySelectorAll('[data-i18n="tab_district"]').forEach((e) => { e.textContent = S.shown; });
   if (W.invalidate) W.invalidate();

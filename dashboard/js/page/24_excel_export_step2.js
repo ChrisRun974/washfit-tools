@@ -76,7 +76,8 @@ function exportWashFitExcel(exportLang) {
 
 function exportWashFitExcelFromRow(row, facName, facDistrict, facDate, exportLang) {
   console.log('[WASHFIT] exportWashFitExcelFromRow', exportLang, facName);
-  const isNL = exportLang === 'nl';
+  const isNL = exportLang === 'nl', isES = exportLang === 'es';
+  window.WF._xlLang = exportLang;
   const templateB64  = EN_WASHFIT_TEMPLATE; // NL uses same EN template; tab names patched at export time
   const indicatorMap = isNL ? NL_INDICATOR_MAP    : EN_INDICATOR_MAP;
 
@@ -264,7 +265,7 @@ function exportWashFitExcelFromRow(row, facName, facDistrict, facDate, exportLan
       var file = entry[0], sheetRows = entry[1];
       if (!zip.file(file)) { console.warn('[WASHFIT] Missing sheet in zip:', file); return Promise.resolve(); }
       return zip.file(file).async('string').then(function(xml) {
-        zip.file(file, patchSheet(xml, sheetRows, isNL, DOMAIN_SUMMARY_ROWS[file]));
+        zip.file(file, patchSheet(xml, sheetRows, isNL || isES, DOMAIN_SUMMARY_ROWS[file]));
       });
     });
     var s3 = zip.file('xl/worksheets/sheet3.xml');
@@ -308,8 +309,38 @@ function exportWashFitExcelFromRow(row, facName, facDistrict, facDate, exportLan
             wbXml = wbXml.split("'Instructions'!").join("'Instructies'!");
             wbXml = wbXml.split("'Record of changes'!").join("'Wijzigingslogboek'!");
           }
+          // Spanish: rename the tabs, their references, and replace the fixed texts (shared strings)
+          var esPromise = Promise.resolve();
+          if (isES) {
+            var xa = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+            Object.keys(ES_XL_TABS).forEach(function (en) {
+              wbXml = wbXml.split('name="' + xa(en) + '"').join('name="' + xa(ES_XL_TABS[en]) + '"');
+              wbXml = wbXml.split("'" + xa(en) + "'!").join("'" + xa(ES_XL_TABS[en]) + "'!");
+            });
+            var shf = []; for (var sj = 1; sj <= 11; sj++) shf.push('xl/worksheets/sheet' + sj + '.xml');
+            var esJobs = shf.map(function (sheetFile) {
+              var sf = zip.file(sheetFile); if (!sf) return Promise.resolve();
+              return sf.async('string').then(function (sxml) {
+                Object.keys(ES_XL_TABS).forEach(function (en) { sxml = sxml.split("'" + xa(en) + "'!").join("'" + xa(ES_XL_TABS[en]) + "'!"); });
+                sxml = sxml.split('"Not assessed"').join('"No evaluado"');
+                zip.file(sheetFile, sxml);
+              });
+            });
+            var ssF = zip.file('xl/sharedStrings.xml');
+            if (ssF) esJobs.push(ssF.async('string').then(function (ss) {
+              ss = ss.replace(/<si>([\s\S]*?)<\/si>/g, function (whole, inner) {
+                var parts = inner.match(/<t[^>]*>([^<]*)<\/t>/g); if (!parts) return whole;
+                var txt = parts.map(function (x) { return x.replace(/<[^>]+>/g, ''); }).join('')
+                  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\r\n/g, '\n');
+                var es = ES_XL_TEXT[txt]; if (es == null) return whole;
+                return '<si><t xml:space="preserve">' + xa(es) + '</t></si>';
+              });
+              zip.file('xl/sharedStrings.xml', ss);
+            }));
+            esPromise = Promise.all(esJobs);
+          }
           // Patch formula sheet references in all sheets that cross-reference other sheets
-          var formulaPatchPromise = Promise.resolve();
+          var formulaPatchPromise = esPromise;
           if (isNL) {
             var NL_FORMULA_MAP = {
               "'Summary Tables'!":           "'Overzichtstabellen'!",

@@ -31,7 +31,7 @@
     </div>
     <div class="wf-topr">
       <div class="wf-seg" role="group" aria-label="Language">
-        <button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button>
+        <button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="es">ES</button>
       </div>
     </div>
   </div>
@@ -121,6 +121,9 @@
           <button class="wf-export-lang-btn" onclick="hideExportModal(); exportWashFitExcel('nl')">
             <span>🇳🇱</span> <span data-i18n="export_nl"></span>
           </button>
+          <button class="wf-export-lang-btn" onclick="hideExportModal(); exportWashFitExcel('es')">
+            <span>🇪🇸</span> <span data-i18n="export_es"></span>
+          </button>
         </div>
         <button class="wf-export-cancel" onclick="hideExportModal()" data-i18n="export_cancel"></button>
       </div>
@@ -197,7 +200,7 @@
     </div>
     <div class="wf-card" id="card-d-jmp"><h2 class="wf-h" data-i18n="c_djmp"></h2><p class="wf-sub" data-i18n="c_djmp_s"></p><div class="wf-legend jmpleg"></div><div class="wf-chart" id="d-jmp" data-source="district_rollup"></div><p class="wf-note" data-i18n="jmp_src"></p></div>
     <div class="wf-card" id="card-d-heat"><h2 class="wf-h" data-i18n="c_dheat"></h2><p class="wf-sub" data-i18n="c_dheat_s"></p><div style="overflow-x:auto" id="d-heat" data-source="fac_latest district_rollup"></div></div>
-    <div class="wf-card" id="card-d-rank"><h2 class="wf-h" data-i18n="c_drank"></h2><p class="wf-sub" data-i18n="c_drank_s"></p><div class="wf-sortbar" id="d-sort"></div><div class="wf-legend" id="d-rank-leg"></div><div id="d-rank" data-source="fac_latest district_rollup"></div><p class="wf-note" data-i18n="boat_note"></p></div>
+    <div class="wf-card" id="card-d-rank"><h2 class="wf-h" data-i18n="c_drank"></h2><p class="wf-sub" data-i18n="c_drank_s"></p><div class="wf-sortbar" id="d-sort"></div><div class="wf-legend" id="d-rank-leg"></div><div id="d-rank" data-source="fac_latest district_rollup"></div></div>
   </section>
 
   <!-- L3 -->

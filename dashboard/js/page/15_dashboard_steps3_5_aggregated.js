@@ -27,7 +27,7 @@ function dsScope(level) {
   const units = level === 'district' ? fl.map((f) => ({ key: f.facility_id, label: f.facility, f })) : [...new Set(fl.map((f) => f.district))].map((d) => ({ key: d, label: d }));
   return { level, dist, fl, risks, plan, unitOf, units };
 }
-const gapLabel = (code) => { const g = (window.WF.DATA.gap_labels || {})[code]; return g ? (lang() === 'nl' && g[1] ? g[1] : g[0]) : t('ds_gap_nm', { l: indLabel(code) }); };
+const gapLabel = (code) => { const g = (window.WF.DATA.gap_labels || {})[code]; return g && lang() !== 'es' ? (lang() === 'nl' && g[1] ? g[1] : g[0]) : t('ds_gap_nm', { l: indLabel(code) }); };
 const dsLvl = (r) => { const v = r.severity + r.likelihood; return v >= RK_HIGH ? 'high' : v >= RK_MED ? 'med' : 'low'; };
 function dsCard(id, title, sub) {
   const c = el('div', 'wf-card ds-card'); c.id = id;
@@ -233,7 +233,7 @@ function renderSteps(level) {
           const f = S.fl.find((x) => x.facility_id === r.facility_id) || {};
           const row = el('div', 'ds-arow' + (fund && fund.has(r) ? ' ds-funded' : ''));
           const rc = el('div'); if (r._risk != null) { const ch = rkChip(rkLevel(r._risk)); ch.textContent = RK_ICON[rkLevel(r._risk)] + ' ' + r._risk; rc.appendChild(ch); } else rc.textContent = '—';
-          const tx = el('div'); tx.append(el('div', 'ds-top-l', (nl ? r.action_nl : r.action_en) || '')); const m = el('div', 'rk-meta'); const dd = el('i', 'rk-dot'); dd.style.background = color(DCOL[r.domain]); m.append(dd, document.createTextNode(codeTxt(r.indicator) + ' · ' + dname(r.domain))); tx.appendChild(m);
+          const tx = el('div'); tx.append(el('div', 'ds-top-l', lt(r, 'action') || '')); const m = el('div', 'rk-meta'); const dd = el('i', 'rk-dot'); dd.style.background = color(DCOL[r.domain]); m.append(dd, document.createTextNode(codeTxt(r.indicator) + ' · ' + dname(r.domain))); tx.appendChild(m);
           const fc = el('div', 'ds-link', f.facility || ''); fc.onclick = () => goFacility(f);
           row.append(rc, tx, fc, el('div', 'wf-meta', t('pl_hs_' + r.horizon) + ' · ' + (r.funding === 'ext' ? t('ds_k_ext') : t('ds_k_own'))), el('div', 'ds-num', usd(r.budget) + (fund && fund.has(r) ? ' ✓' : '')));
           al.appendChild(row);

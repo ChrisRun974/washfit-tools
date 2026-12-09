@@ -119,7 +119,7 @@ function renderDomainTabs(id) {
     codes.forEach((c) => {
       const li = el('li', 'wf-ind-item');
       const info = IND_LABELS[c];
-      const lbl = info ? (lang() === 'nl' && info.nl ? info.nl : info.l) : c;
+      const lbl = info ? ((info[lang()] || info.l)) : c;
       // Indicator number prefix (e.g. "W1a" or "HCWM16")
       const numStr = c.replace('_', '').replace('_', '');
       const numSpan = el('span', 'wf-ind-num', numStr);

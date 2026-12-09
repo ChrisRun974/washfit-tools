@@ -1,8 +1,8 @@
 /*==============================================================================
  * PAGE SCRIPT: import of a WHO WASH FIT Excel workbook
  * parseWashFitExcelFromZip() opens the .xlsx with JSZip and reads the domain sheets
- * (Step 2 scores) and the "Steps 3-5" sheet (risks, actions, follow-up), in English or
- * Dutch. handleImportFile() decides between CSV and Excel and loads the result.
+ * (Step 2 scores) and the "Steps 3-5" sheet (risks, actions, follow-up), in English,
+ * Dutch or Spanish. handleImportFile() decides between CSV and Excel and loads the result.
  ==============================================================================*/
 function parseExcel(arrayBuffer) {
   if (!window.JSZip) return Promise.reject(new Error('JSZip not available'));
@@ -42,14 +42,17 @@ function parseWashFitExcelFromZip(zip, fileName) {
     var wbXml=res[0],ssXml=res[1],strings=[];
     if(ssXml){ (ssXml.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(function(si){ var p=si.match(/<t[^>]*>([^<]*)<\/t>/g)||[]; strings.push(p.map(function(x){return x.replace(/<t[^>]*>/,'').replace(/<\/t>/,'');}).join('').replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')); }); }
     var sheetRe=/<sheet\b[^>]*name="([^"]*)"[^>]*r:id="([^"]*)"/g,sm,sumRId=null;
-    while((sm=sheetRe.exec(wbXml))!==null){ if(/summary.?table|overzichtstabel/i.test(sm[1])){ sumRId=sm[2]; break; } /* English or Dutch WASH FIT workbook */ }
+    while((sm=sheetRe.exec(wbXml))!==null){ if(/summary.?table|overzichtstabel|cuadro.?recapitulativo/i.test(sm[1])){ sumRId=sm[2]; break; } /* English, Dutch or Spanish WASH FIT workbook */ }
     if(!sumRId) return null;
     var relsFile=zip.file('xl/_rels/workbook.xml.rels');
     if(!relsFile) return null;
     return relsFile.async('string').then(function(relsXml){
-      var relMatch=new RegExp('Id="'+sumRId+'"[^>]*Target="([^"]*)"').exec(relsXml);
+      // attribute order varies between writers (Excel: Id … Target; openpyxl: Target … Id), and the
+      // target may be relative (worksheets/sheet2.xml) or absolute (/xl/worksheets/sheet2.xml)
+      var relEl=(relsXml.match(/<Relationship\b[^>]*>/g)||[]).filter(function(x){ return x.indexOf('Id="'+sumRId+'"')>=0; })[0];
+      var relMatch=relEl?/Target="([^"]*)"/.exec(relEl):null;
       if(!relMatch) return null;
-      var sf=zip.file('xl/'+relMatch[1].replace(/^\//,''));
+      var sf=zip.file(relMatch[1].charAt(0)==='/'?relMatch[1].slice(1):'xl/'+relMatch[1]);
       if(!sf) return null;
       return sf.async('string').then(function(sheetXml){
         // Fix self-closing <c .../> so the regex doesn't span across cells
@@ -79,7 +82,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
         var fnBase=fileName.replace(/\.xlsx?$/i,'');
         var fnM=fnBase.match(/^(?:WASHFIT|WASH.FIT)[-_](.+?)[-_](\d{4}-\d{2}-\d{2}|\d{6,8})[-_][A-Z]{2}/i)
               ||fnBase.match(/^(?:WASHFIT|WASH.FIT)[-_](.+?)[-_][A-Z]{2}[-_\d]/i)
-              ||fnBase.match(/^(?:WASHFIT|WASH.FIT)[-_](.+)/i);
+              ||fnBase.match(/^(?:WASHFIT|WASH.FIT)[-_\s](.+)/i);
         var nameFromFile=fnM?fnM[1].replace(/[-_]/g,' ').trim():'';
         var dateFromFile=fnM&&fnM[2]?fnM[2]:'';
         // Domain-sheet score reading (col H = score 0/1/2, col A = indicator ID)
@@ -95,16 +98,23 @@ function parseWashFitExcelFromZip(zip, fileName) {
         ];
         // Build sheet name → key map (dedup)
         var dsMap={}; domSheets.forEach(function(d){ if(!dsMap[d.name]) dsMap[d.name]=d.key; });
+        // Spanish WHO WASH FIT workbook (and small variants such as "1. Agua"): match on the
+        // sheet number and the first word, accents and punctuation ignored.
+        var ES_SHEETS=[['1','agua','w'],['2','saneamiento','s'],['3','desechos','hcwm'],['4','higiene','h'],
+                       ['5','limpieza','ec'],['6','energia','en'],['7','gestion','mg']];
+        var normSheet=function(n){ return String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(); };
+        var sheetKey=function(n){ if(dsMap[n]) return dsMap[n]; var m=normSheet(n).match(/^(\d) ([a-z]+)/); if(!m) return null;
+          for(var q=0;q<ES_SHEETS.length;q++){ if(ES_SHEETS[q][0]===m[1]&&ES_SHEETS[q][1]===m[2]) return ES_SHEETS[q][2]; } return null; };
         // Find sheet xml paths from workbook
         var wbSheetRe=/<sheet\b[^>]*name="([^"]*)"|<Relationships>[\s\S]*?<\/Relationships>/g;
         var sheetNames=[]; var shRe2=/<sheet\b[^>]*name="([^"]*)"/g,shM2;
         while((shM2=shRe2.exec(wbXml))!==null) sheetNames.push(shM2[1].replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"'));
         var domainPromises=sheetNames.map(function(sn,si){
-          if(!dsMap[sn]) return Promise.resolve(null);
+          if(!sheetKey(sn)) return Promise.resolve(null);
           var sf2=zip.file('xl/worksheets/sheet'+(si+1)+'.xml');
           if(!sf2) return Promise.resolve(null);
           return sf2.async('string').then(function(sx){
-            var key=dsMap[sn],scores=[],totals=0;
+            var key=sheetKey(sn),scores=[],totals=0;
             // Replace self-closing <c .../> with explicit <c ...></c> so the regex doesn't
             // span across multiple cells when a self-closing cell is followed by a non-empty one.
             var sxFixed=sx.replace(/<c ([^>]*?)\/>/g,'<c $1></c>');
@@ -139,8 +149,13 @@ function parseWashFitExcelFromZip(zip, fileName) {
             var commMap={};  // indId -> comment text (col J)
             var koboIdx=0;
             var scoredRows=Object.keys(rowData).map(Number).sort(function(a,b){return a-b;});
+            // When column A carries indicator codes, rows without a code are not indicators
+            // (for example the sheet totals under the table: a sum of 0, 1 or 2 must not count as a score).
+            var IND_RE=/^(W|S|HCWM|H|EC|E|M)_\d+[ab]?$/i;
+            var hasIds=scoredRows.some(function(r2){ return IND_RE.test(String(rowData[r2][0]||'').trim()); });
             scoredRows.forEach(function(r2){
               var row2=rowData[r2];
+              if(hasIds && !IND_RE.test(String(row2[0]||'').trim())) return;
               var sc3=parseFloat(row2[7]);
               if(isNaN(sc3)||sc3<0||sc3>2) return; // 0/1/2 only
               scores.push(sc3); totals++;
@@ -173,7 +188,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
         // Step 3 risk scores: tab 'Steps 3-5' — col B indicator, D score, E problem, F risk description, G severity, H likelihood
         window.WF._pendingRisk=null;
         sheetNames.forEach(function(sn,si){
-          if(!/steps?\s*3\s*[-–]\s*5|stappen\s*3\s*[-–]\s*5/i.test(sn)) return;
+          if(!/steps?\s*3\s*[-–]\s*5|stappen\s*3\s*[-–]\s*5|(tareas|pasos)\s*3\s*(a|[-–])\s*5/i.test(sn)) return;
           var rf=zip.file('xl/worksheets/sheet'+(si+1)+'.xml'); if(!rf) return;
           domainPromises.push(rf.async('string').then(function(rx){
             var rxf=rx.replace(/<c ([^>]*?)\/>/g,'<c $1></c>'), cR=/<c r="([A-Z]+)(\d+)"([^>]*)>([\s\S]*?)<\/c>/g, cm3, rd={};
@@ -196,7 +211,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
               out.push({indicator:code,score:parseFloat(q[3]),severity:isNaN(sv)?null:Math.max(0,Math.min(10,sv)),likelihood:isNaN(lk)?null:Math.max(0,Math.min(10,lk)),
                 problem:String(q[4]||'').trim(),consequence:String(q[5]||'').trim(),na:naP,
                 action:act,target:q[10],resText:String(q[11]||'').trim(),resp:String(q[12]||'').trim(),spent:parseFloat(String(q[13]||'').replace(/[^0-9.]/g,'')),
-                sel:String(q[22]==null?'':q[22]).trim(),status:String(q[14]||'').trim(),why:String(q[18]||'').trim().replace(/^(why selected|rationale):\s*/i,''),tf:String(q[19]||'').trim(),fund:String(q[20]||'').trim(),budget:q[21]});
+                sel:String(q[22]==null?'':q[22]).trim(),status:String(q[14]||'').trim(),why:String(q[18]||'').trim().replace(/^(why selected|rationale|justificaci[oó]n):\s*/i,''),tf:String(q[19]||'').trim(),fund:String(q[20]||'').trim(),budget:q[21]});
             });
             if(out.length) window.WF._pendingRisk=out;
             return null;
@@ -310,8 +325,8 @@ function processTable(tableOrPromise, fileName) {
         if(r.action){
           var tgt=wfYM(r.target), months=null;
           if(tgt&&f0.date){ months=(+tgt.slice(0,4)-+String(f0.date).slice(0,4))*12+(+tgt.slice(5,7)-+String(f0.date).slice(5,7)); }
-          var tf=/medium|middel|long|lang/i.test(r.tf)?'mt':/quick|snel|short|kort/i.test(r.tf)?'st':(months==null||months<=6?'st':'mt');
-          var fu=/extern/i.test(r.fund)?'ext':/communit|gemeensch|facilit|hcf|eigen|poli|own|local/i.test(r.fund)?'loc':(/extern|donor|ministr|MoH|BOG|unicef|head office|hoofdkantoor/i.test(r.resText)?'ext':'loc');
+          var tf=/medium|middel|long|lang|mediano|largo/i.test(r.tf)?'mt':/quick|snel|short|kort|corto|r[aá]pid/i.test(r.tf)?'st':(months==null||months<=6?'st':'mt');
+          var fu=/extern/i.test(r.fund)?'ext':/communit|gemeensch|facilit|hcf|eigen|poli|own|local|comunidad|establecimiento|propio/i.test(r.fund)?'loc':(/extern|donor|ministr|MoH|BOG|unicef|head office|hoofdkantoor/i.test(r.resText)?'ext':'loc');
           var bud=parseFloat(String(r.budget==null?'':r.budget).replace(/[^0-9.]/g,''));
           if(isNaN(bud)){ var mm=String(r.resText).match(/(?:USD|US\$|\$|SRD)\s*([0-9][0-9.,]*)/i); bud=mm?parseFloat(mm[1].replace(/,/g,'')):null; }
           window.WF.DATA.improvement_plan.push({facility_id:f0.facility_id,round:f0.round,date:f0.date,indicator:r.indicator,domain:window.WF.CDOM[r.indicator]||'',

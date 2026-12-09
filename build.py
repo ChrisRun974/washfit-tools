@@ -92,7 +92,7 @@ if __name__ == '__main__':
     if len(args) == 2 and args[0] == '--country':
         cdir = os.path.join(here, args[1]) if not os.path.isabs(args[1]) else args[1]
         st = json.load(open(os.path.join(cdir, 'settings.json'), encoding='utf-8'))
-        tag = re.sub(r'[^A-Za-z0-9]+', '_', st['country'])
+        tag = re.sub(r'[^A-Za-z0-9]+', '_', st.get('tag') or st['country'])   # optional "tag": output name when two builds share a country
         xl = sorted(f for f in os.listdir(cdir) if f.lower().startswith('country_setup') and f.lower().endswith('.xlsx'))
         setup = read_setup(os.path.join(cdir, xl[0])) if xl else None
         if setup: print('country setup:', xl[0], '-', len(setup['facilities']), 'facilities,', len(setup['indicators']), 'indicators')
