@@ -11,6 +11,7 @@ function render() {
   document.documentElement.lang = L;
   document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === L)));
+  document.querySelectorAll('.wf-ban-def').forEach((b) => { b.hidden = L === 'es'; }); document.querySelectorAll('.wf-ban-es').forEach((b) => { b.hidden = L !== 'es'; });
   document.querySelectorAll('.jmpleg').forEach((b) => jmpoLegend(b));
   if (tab === 'summary') renderFacility();
   if (tab === 'district') { dsViewBar('district'); renderDistrict(); renderSteps('district'); }

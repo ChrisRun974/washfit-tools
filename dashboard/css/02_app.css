@@ -476,3 +476,4 @@ div.pl-td{cursor:default;background:color-mix(in srgb,var(--color-fg) 5%,transpa
 #db-export{margin-top:10px;width:auto}
 @media(max-width:820px){.ds-two{grid-template-columns:1fr}.ds-prow{grid-template-columns:1fr 1fr}.ds-prow>:nth-child(3){display:none}}
 .wf-progress-hint{font-size:var(--cds-font-size-caption);color:var(--color-fg);opacity:.55;font-style:italic}
+.wf-banner-img img[hidden]{display:none!important}
