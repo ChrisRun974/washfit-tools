@@ -484,6 +484,9 @@ async def test_selvania(browser, built, tmp):
     check('overall score with the national indicators, without the removed ones (%s)' % pooled, f0 and abs(f0['overall'] - pooled) < 0.051, f0 and f0['overall'])
     check('facility outside the official list: asks which one, district left open',
           await pg.locator('#db-add-msg select').count() == 1 and await pg.evaluate("window.WF.DATA.facility_scores.find(r => r.facility === 'Dispensaire Sainte Anne').district") == '\u2014')
+    await pg.locator('#db-add-file').set_input_files(k26); await pg.wait_for_timeout(3000)
+    n2 = await pg.evaluate("window.WF.DATA.facility_scores.length")
+    check('same export added twice: nothing added (facilities known by another name included)', n2 == n, n2)
     await pg.locator('#db-add-file').set_input_files(k27); await pg.wait_for_timeout(3000)
     r2 = await pg.evaluate("window.WF.DATA.facility_scores.filter(r => r.round === 2).length")
     check('Selvania 2027 follow-up: 8 second rounds', r2 == 8, r2)

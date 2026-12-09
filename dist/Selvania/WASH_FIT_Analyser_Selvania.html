@@ -3453,7 +3453,9 @@ function processTable(tableOrPromise, fileName) {
       // same facility + same assessment date already loaded: do not add it twice
       var FS=window.WF.DATA.facility_scores, added=FS.slice(nBefore), keep=FS.slice(0,nBefore);
       added.forEach(function(r){
-        var dup=keep.some(function(x){ return x.facility_id===r.facility_id&&x.kind==='assessed'&&x.date===r.date; });
+        // the facility of the official list when the name is one of its other names (country setup)
+        var sm=(typeof setupMatch==='function')?setupMatch(r.facility,r.facility_id):null, fid=sm?sm.code:r.facility_id;
+        var dup=keep.some(function(x){ return (x.facility_id===r.facility_id||x.facility_id===fid)&&x.kind==='assessed'&&x.date===r.date; });
         if(dup){ dupSkipped++; window.WF.DATA.indicator_scores=window.WF.DATA.indicator_scores.filter(function(i){ return !(i.facility_id===r.facility_id&&String(i.round)===String(r.round)); }); }
         else keep.push(r);
       });
