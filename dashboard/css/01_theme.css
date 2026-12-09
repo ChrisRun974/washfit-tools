@@ -1,0 +1,44 @@
+/*==============================================================================
+ * THEME: colours, fonts and spacing (design variables)
+ * All colours used by the tool are defined here as CSS variables: the score bands
+ * (--sc0 red, --sc1 amber, --sc2 green), the JMP service ladder (--jmp-none ... --jmp-safe),
+ * the risk levels and the general page colours. To restyle the tool for another
+ * organisation, change the values here; the rest of the CSS only refers to these names.
+ ==============================================================================*/
+
+:root{--color-fg:#1c2b39;--color-fg-muted:#5f6f82;--color-bg:#f4f6f9;--color-panel:#ffffff;--color-border-line:rgba(28,43,57,.13);
+--color-ok:#1e7d3a;--color-warn:#a15c00;--color-bad:#c62828;
+--font-anthropic-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:16px;--cds-font-size-title:26px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:18px;--cds-gap-xl:28px;
+--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-pad-xl:24px;--cds-radius:10px;
+--cds-chart-grid:rgba(28,43,57,.09);--cds-chart-muted:#b6c0cc;--cds-chart-reference:#5f6f82;--cds-chart-axis:rgba(28,43,57,.35);--cds-chart-status-critical:#c62828;
+--cds-surface-popover:#ffffff;--cds-border:rgba(28,43,57,.16);--cds-shadow-popover:0 6px 20px rgba(0,0,0,.14);--cds-text-secondary:#5f6f82;--cds-dur-slow:.3s;--cds-ease-out:ease-out;
+--jmp-none:#D32F2F;--jmp-lim:#F57C00;--jmp-basic:#FBC02D;--jmp-adv:#689F38;--jmp-safe:#2E7D32;
+--sc0:#D32F2F;--sc1:#F57C00;--sc2:#2E7D32}
+@media (prefers-color-scheme:dark){:root{--color-fg:#e7ecf2;--color-fg-muted:#9aa8b8;--color-bg:#11161c;--color-panel:#1a2129;--color-border-line:rgba(231,236,242,.14);
+--color-ok:#5cc27a;--color-warn:#e0a54a;--color-bad:#ff7a70;--cds-chart-grid:rgba(231,236,242,.10);--cds-chart-muted:#4b5866;--cds-chart-reference:#9aa8b8;
+--cds-surface-popover:#222b35;--cds-border:rgba(231,236,242,.18);--cds-text-secondary:#9aa8b8}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:14px;line-height:1.4}
+#dash-root{padding:20px 16px 48px}
+.dash-skeleton{}
+
+/* ── Import landing ── */
+.wf-import-wrap{max-width:520px;width:100%;margin:3rem auto;padding:2rem;box-sizing:border-box}
+.wf-import-hero{text-align:center;margin-bottom:2rem}
+.wf-import-icon{font-size:56px;line-height:1;margin-bottom:1rem}
+.wf-import-title{font-size:1.5rem;font-weight:600;margin-bottom:.5rem}
+.wf-import-lead{color:var(--color-fg-muted,#666);max-width:400px;margin:0 auto}
+.wf-drop{border:2px dashed var(--color-border-line,#ccc);border-radius:8px;padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;margin-top:2rem}
+.wf-drop:hover,.wf-drop--active{border-color:var(--color-ok,#1e7d3a);background:rgba(30,125,58,.06)}
+.wf-drop--loading{opacity:.6;pointer-events:none}
+.wf-drop-icon{font-size:36px;margin-bottom:.5rem}
+.wf-drop-label{color:var(--color-fg-muted,#555)}
+.wf-drop-sub{font-size:.8rem;color:var(--color-fg-muted,#777);margin-top:4px}
+.wf-import-status{margin-top:1rem;text-align:center;color:var(--color-fg-muted)}
+.wf-import-err{color:var(--color-bad,#c0392b);margin-top:1rem;text-align:center}
+.wf-import-ok{color:var(--color-ok,#1e7d3a);text-align:center;margin-bottom:.75rem}
+.wf-btn-primary{display:block;width:100%;padding:.75rem 1.5rem;background:var(--color-ok,#1e7d3a);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;text-align:center;margin-top:.5rem;font-size:1rem}
+.wf-btn-primary:hover{opacity:.9}
+.wf-btn-secondary{display:block;width:100%;padding:.75rem 1.5rem;background:transparent;color:var(--color-fg);border:1px solid var(--color-border-line,#ccc);border-radius:8px;cursor:pointer;text-align:center;margin-top:.5rem;font-size:1rem}

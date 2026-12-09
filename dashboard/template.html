@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<!--
+  WASH FIT Dashboard: page template.
+  build.py replaces each placeholder (FILE, JOIN or BASE64 between double curly braces) with the
+  content of the file named, and produces one self-contained HTML file that works offline.
+  The Dashboard was derived from the Analyser: same structure, plus the database panel and
+  the district / national views and the country setup (js/page/15 to 19). It starts empty: data come from a
+  database extract or from files added on its Database page (demo files in demo/).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WASH FIT Dashboard</title>
+<style>{{FILE:css/01_theme.css}}</style>
+</style>
+</head>
+<body>
+<script>{{FILE:lib/d3.v7.9.0.min.js}}</script>
+<script type="application/json" id="wf-data">{{FILE:data/embedded_data.json}}</script>
+<script>{{FILE:js/01_state.js}}</script>
+<script>{{FILE:js/02_calculations.js}}</script>
+<script>{{FILE:lib/jszip.3.10.1.min.js}}</script>
+<div id="dash-root">
+<style>{{FILE:css/02_app.css}}</style>
+<div class="wf">
+<div class="wf-banner-img"><img src="data:image/svg+xml;base64,{{BASE64:assets/banner.svg}}" alt="WASH in Health Care Facilities — WASH FIT Dashboard" width="100%" style="display:block;max-height:160px;object-fit:contain;object-position:left center"></div>
+  <div class="wf-top">
+    <div>
+      <h1 class="wf-title" data-i18n="title">WASH FIT Dashboard</h1>
+      <p class="wf-take" id="takeaway"></p>
+    </div>
+    <div class="wf-topr">
+      <div class="wf-seg" role="group" aria-label="Language">
+        <button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button>
+      </div>
+    </div>
+  </div>
+  <div class="wf-banner" data-i18n="sample" hidden></div>
+
+  <div class="wf-tabs" role="tablist">
+    <button class="wf-tab" role="tab" id="tab-import" data-tab="import"><span data-i18n="nav_import">Import</span></button>
+    <button class="wf-tab" role="tab" id="tab-summary" data-tab="summary"><small>L1</small><span data-i18n="tab_summary"></span></button>
+    <button class="wf-tab" role="tab" id="tab-district" data-tab="district"><small>L2</small><span data-i18n="tab_district"></span></button>
+    <button class="wf-tab" role="tab" id="tab-national" data-tab="national"><small>L3</small><span data-i18n="tab_national"></span></button>
+  </div>
+
+  <!-- facility picker -->
+  <div class="wf-bar" id="facbar">
+    <label for="fac-sel" data-i18n="facility"></label>
+    <select id="fac-sel" data-source="fac_latest"></select>
+    <span class="wf-meta" id="fac-meta"></span>
+  </div>
+
+<section class="wf-page" id="import" hidden>
+  <div class="db-wrap">
+    <h2 class="wf-h" data-i18n="db_title"></h2>
+    <p class="wf-sub" data-i18n="db_lead"></p>
+    <div class="wf-card"><h3 class="ds-h3" data-i18n="db_current"></h3><div id="db-info"></div></div>
+    <div class="wf-card">
+      <h3 class="ds-h3" data-i18n="db_load_t"></h3>
+      <p class="wf-sub" data-i18n="db_load_s"></p>
+      <div class="wf-drop" id="db-drop" tabindex="0" role="button"><input type="file" id="db-file" accept=".json" style="display:none"><div class="wf-drop-icon">🗄️</div><div class="wf-drop-label" data-i18n="db_drop"></div></div>
+      <p id="db-msg" hidden></p>
+      <button type="button" class="wf-btn wf-btn-ghost pl-btn" id="db-export" data-i18n="db_export"></button>
+    </div>
+    <div class="wf-card">
+      <h3 class="ds-h3" data-i18n="db_add_t"></h3>
+      <p class="wf-sub" data-i18n="db_add_s"></p>
+      <div class="wf-drop" id="db-add-drop" tabindex="0" role="button"><input type="file" id="db-add-file" accept=".csv,.xlsx,.xls,.json" multiple style="display:none"><div class="wf-drop-icon">➕</div><div class="wf-drop-label" data-i18n="db_add_drop"></div></div>
+      <div id="db-add-msg"></div>
+      <p class="wf-note" data-i18n="db_add_warn"></p>
+    </div>
+    <p class="wf-note" data-i18n="db_note"></p>
+  </div>
+</section>
+
+<section class="wf-page" id="summary" hidden>
+    <div class="cmp-tabs" id="cmp-tabs" role="group" hidden></div>
+    <div class="wf-kpis">
+      <div class="wf-kpi kc-overall"><div class="wf-kpi-l" data-i18n="k_overall"></div><div class="wf-kpi-v"><span id="s-overall" class="dash-skeleton" data-source="fac_latest" data-field="overall">—</span></div><div class="wf-kpi-s" id="s-overall-s"></div></div>
+      <div class="wf-kpi kc-green"><div class="wf-kpi-l" data-i18n="k_green"></div><div class="wf-kpi-v"><span id="s-green" class="dash-skeleton" data-source="fac_indicators" data-field="n_green">—</span></div><div class="wf-kpi-s" id="s-green-s"></div></div>
+      <div class="wf-kpi kc-yellow"><div class="wf-kpi-l" data-i18n="k_yellow"></div><div class="wf-kpi-v"><span id="s-yellow" class="dash-skeleton" data-source="fac_indicators" data-field="n_yellow">—</span></div><div class="wf-kpi-s" id="s-yellow-s"></div></div>
+      <div class="wf-kpi kc-red"><div class="wf-kpi-l" data-i18n="k_red"></div><div class="wf-kpi-v"><span id="s-red" class="dash-skeleton" data-source="fac_indicators" data-field="n_red">—</span></div><div class="wf-kpi-s" id="s-red-s"></div></div>
+    </div>
+    <div class="wf-progress-row" id="s-progress-row" hidden>
+      <button class="wf-progress-btn" id="s-progress-btn">
+        <span data-i18n="btn_progress"></span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="wf-export-btn" id="s-export-btn" onclick="showExportModal()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v8M4 6l3 3 3-3M2 10v2a1 1 0 001 1h8a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="btn_export_excel"></span>
+      </button>
+      <button class="wf-export-btn wf-submit-btn" id="s-submit-btn" onclick="showSubmitModal()">
+        <span>✉</span> <span data-i18n="btn_submit"></span>
+      </button>
+    </div>
+    <div id="wf-submit-modal" hidden>
+      <div class="wf-export-overlay" onclick="document.getElementById('wf-submit-modal').hidden=true"></div>
+      <div class="wf-export-popup sub-popup" id="wf-submit-body"></div>
+    </div>
+    <!-- Export language picker modal -->
+    <div id="wf-export-modal" hidden>
+      <div class="wf-export-overlay" onclick="hideExportModal()"></div>
+      <div class="wf-export-popup">
+        <div class="wf-export-title" data-i18n="export_title"></div>
+        <div class="wf-export-sub" data-i18n="export_sub"></div>
+        <div class="wf-export-btns">
+          <button class="wf-export-lang-btn" onclick="hideExportModal(); exportWashFitExcel('en')">
+            <span>🇬🇧</span> <span data-i18n="export_en"></span>
+          </button>
+          <button class="wf-export-lang-btn" onclick="hideExportModal(); exportWashFitExcel('nl')">
+            <span>🇳🇱</span> <span data-i18n="export_nl"></span>
+          </button>
+        </div>
+        <button class="wf-export-cancel" onclick="hideExportModal()" data-i18n="export_cancel"></button>
+      </div>
+    </div>
+    <div class="wf-grid">
+      <div class="wf-card" id="card-s-radar"><h2 class="wf-h" data-i18n="c_radar1"></h2><p class="wf-sub" data-i18n="c_radar1_s"></p><div class="wf-chart" id="s-radar" data-source="facility_scores"></div></div>
+      <div class="wf-card" id="card-s-jmp"><h2 class="wf-h" data-i18n="c_jmp1"></h2><p class="wf-sub" data-i18n="c_jmp1_s"></p><div id="s-jmp" data-source="facility_scores"></div><div class="wf-legend" id="s-jmp-leg" style="margin-top:var(--cds-gap-md)"></div></div>
+    </div>
+    <div class="wf-card" id="card-s-ind">
+      <h2 class="wf-h" data-i18n="c_dom"></h2><p class="wf-sub" data-i18n="c_dom_s"></p>
+      <div class="wf-domtabs" id="s-dom-tabs"></div>
+      <div id="s-dom-body" data-source="indicator_scores"></div>
+    </div>
+    <div class="wf-card" id="card-s-risk">
+      <h2 class="wf-h" data-i18n="c_risk"></h2><p class="wf-sub" data-i18n="c_risk_s"></p>
+      <div class="rk-filters">
+        <div class="wf-sortbar" id="s-risk-dom"></div>
+        <div class="wf-sortbar" id="s-risk-lev"></div>
+        <div class="wf-sortbar" id="s-risk-ord"></div>
+      </div>
+      <div class="pl-tools" id="s-risk-tools"></div>
+      <div class="wf-kpis" id="s-risk-kpis"></div>
+      <div class="wf-legend" id="s-risk-leg"></div>
+      <div id="s-risk-list" data-source="risk_scores" style="position:relative"></div>
+      <button type="button" class="wf-btn wf-btn-ghost rk-more" id="s-risk-more" hidden></button>
+      <p class="wf-note" data-i18n="rk_note"></p>
+    </div>
+    <div class="wf-grid">
+      <div class="wf-card" id="card-s-riskdom"><h2 class="wf-h" data-i18n="c_riskdom"></h2><p class="wf-sub" data-i18n="c_riskdom_s"></p><div id="s-risk-dombars" data-source="risk_scores"></div></div>
+      <div class="wf-card" id="card-s-riskmx"><h2 class="wf-h" data-i18n="c_riskmx"></h2><p class="wf-sub" data-i18n="c_riskmx_s"></p><div id="s-risk-matrix" data-source="risk_scores"></div></div>
+    </div>
+    <div class="wf-card" id="card-s-plan">
+      <h2 class="wf-h" data-i18n="c_plan"></h2><p class="wf-sub" data-i18n="c_plan_s"></p>
+      <div class="rk-filters">
+        <div class="wf-sortbar" id="s-plan-dom"></div>
+        <div class="wf-sortbar" id="s-plan-hor"></div>
+        <div class="wf-sortbar" id="s-plan-fund"></div>
+        <div class="wf-sortbar" id="s-plan-sel"></div>
+        <div class="wf-sortbar" id="s-plan-ord"></div>
+      </div>
+      <div class="wf-kpis" id="s-plan-kpis"></div>
+      <div class="wf-legend" id="s-plan-leg"></div>
+      <div class="pl-tools" id="s-plan-tools"></div>
+      <div id="s-plan-list" data-source="improvement_plan" style="position:relative"></div>
+      <button type="button" class="wf-btn wf-btn-ghost rk-more" id="s-plan-more" hidden></button>
+      <div id="s-plan-gaps"></div>
+      <p class="wf-note" data-i18n="pl_note"></p>
+    </div>
+    <div class="wf-grid">
+      <div class="wf-card" id="card-s-planmx"><h2 class="wf-h" data-i18n="c_planmx"></h2><p class="wf-sub" data-i18n="c_planmx_s"></p><div id="s-plan-mx" data-source="improvement_plan" style="position:relative"></div></div>
+      <div class="wf-card" id="card-s-plandom"><h2 class="wf-h" data-i18n="c_plandom"></h2><p class="wf-sub" data-i18n="c_plandom_s"></p><div id="s-plan-dombars" data-source="improvement_plan" style="position:relative"></div></div>
+    </div>
+    <div class="wf-card" id="card-s-progress" hidden><h2 class="wf-h" data-i18n="c_prog"></h2><div id="s-progress" data-source="facility_scores" style="position:relative"></div></div>
+  </section>
+
+  <!-- L2 -->
+  <section class="wf-page" id="district" hidden>
+    <div class="wf-bar">
+      <label for="dist-sel" data-i18n="district"></label>
+      <select id="dist-sel" data-source="district_rollup"></select>
+    </div>
+    <div class="ds-dvbar" id="d-dsbar" role="group"></div>
+    <div class="wf-kpis ds-jkpis" id="d-jmpk"></div>
+    <div class="wf-progress-row">
+      <button class="wf-progress-btn" disabled aria-disabled="true" title="Available once a second assessment round is collected">
+        <span data-i18n="btn_progress"></span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="wf-progress-hint" data-i18n="btn_progress_hint"></span>
+    </div>
+    <div class="wf-kpis">
+      <div class="wf-kpi kc-overall"><div class="wf-kpi-l" data-i18n="d_k_avg"></div><div class="wf-kpi-v"><span id="d-avg" data-source="district_rollup" data-field="overall">—</span></div><div class="wf-kpi-s" id="d-avg-s"></div></div>
+      <div class="wf-kpi"><div class="wf-kpi-l" data-i18n="d_k_n"></div><div class="wf-kpi-v"><span id="d-n" data-source="district_rollup" data-field="nfac">—</span></div><div class="wf-kpi-s" id="d-n-s"></div></div>
+      <div class="wf-kpi kc-green"><div class="wf-kpi-l" data-i18n="d_k_ec"></div><div class="wf-kpi-v"><span id="d-ec" data-source="district_rollup" data-field="n_ec_none">—</span></div><div class="wf-kpi-s" id="d-ec-s"></div></div>
+      <div class="wf-kpi kc-red"><div class="wf-kpi-l" data-i18n="d_k_water"></div><div class="wf-kpi-v"><span id="d-w" data-source="district_rollup" data-field="n_water_basic">—</span></div><div class="wf-kpi-s" id="d-w-s"></div></div>
+    </div>
+    <div class="wf-card" id="card-d-jmp"><h2 class="wf-h" data-i18n="c_djmp"></h2><p class="wf-sub" data-i18n="c_djmp_s"></p><div class="wf-legend jmpleg"></div><div class="wf-chart" id="d-jmp" data-source="district_rollup"></div><p class="wf-note" data-i18n="jmp_src"></p></div>
+    <div class="wf-card" id="card-d-heat"><h2 class="wf-h" data-i18n="c_dheat"></h2><p class="wf-sub" data-i18n="c_dheat_s"></p><div style="overflow-x:auto" id="d-heat" data-source="fac_latest district_rollup"></div></div>
+    <div class="wf-card" id="card-d-rank"><h2 class="wf-h" data-i18n="c_drank"></h2><p class="wf-sub" data-i18n="c_drank_s"></p><div class="wf-sortbar" id="d-sort"></div><div class="wf-legend" id="d-rank-leg"></div><div id="d-rank" data-source="fac_latest district_rollup"></div><p class="wf-note" data-i18n="boat_note"></p></div>
+    <div id="d-steps" class="ds-steps"></div>
+  </section>
+
+  <!-- L3 -->
+  <section class="wf-page" id="national" hidden>
+    <div class="ds-dvbar" id="n-dsbar" role="group"></div>
+    <div class="wf-kpis ds-jkpis" id="n-jmpk"></div>
+    <div class="wf-progress-row">
+      <button class="wf-progress-btn" disabled aria-disabled="true" title="Available once a second assessment round is collected">
+        <span data-i18n="btn_progress"></span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="wf-progress-hint" data-i18n="btn_progress_hint"></span>
+    </div>
+    <div class="wf-kpis">
+      <div class="wf-kpi kc-overall"><div class="wf-kpi-l" data-i18n="n_k_avg"></div><div class="wf-kpi-v"><span id="n-avg" data-source="national" data-field="overall">—</span></div><div class="wf-kpi-s" id="n-avg-s"></div></div>
+      <div class="wf-kpi"><div class="wf-kpi-l" data-i18n="n_k_d"></div><div class="wf-kpi-v"><span id="n-d" data-source="national" data-field="districts_assessed">—</span></div><div class="wf-kpi-s" id="n-d-s"></div></div>
+      <div class="wf-kpi"><div class="wf-kpi-l" data-i18n="n_k_f"></div><div class="wf-kpi-v"><span id="n-f" data-source="national" data-field="nfac">—</span></div><div class="wf-kpi-s" id="n-f-s"></div></div>
+      <div class="wf-kpi kc-red"><div class="wf-kpi-l" data-i18n="n_k_ec"></div><div class="wf-kpi-v"><span id="n-ec" data-source="national" data-field="n_dist_ec_none">—</span></div><div class="wf-kpi-s" data-i18n="n_k_ec_s"></div></div>
+    </div>
+    <div class="wf-card" id="card-n-grid"><h2 class="wf-h" data-i18n="c_ngrid"></h2><p class="wf-sub" data-i18n="c_ngrid_s"></p><div class="wf-legend" id="n-grid-leg"></div><div class="wf-tiles" id="n-grid" data-source="district_rollup"></div></div>
+    <div class="wf-card" id="card-n-jmp"><h2 class="wf-h" data-i18n="c_njmp"></h2><p class="wf-sub" data-i18n="c_njmp_s"></p><div class="wf-legend jmpleg"></div><div class="wf-chart" id="n-jmp" data-source="national_jmp"></div></div>
+    <div class="wf-card" id="card-n-jmpd"><h2 class="wf-h" data-i18n="c_njmpd"></h2><p class="wf-sub" data-i18n="c_njmpd2_s"></p><div class="wf-legend jmpleg"></div><div id="n-jmpd" data-source="district_rollup national_jmp"></div><p class="wf-note" data-i18n="jmp_src"></p></div>
+    <div class="wf-card" id="card-n-heat"><h2 class="wf-h" data-i18n="c_nheat"></h2><p class="wf-sub" data-i18n="c_nheat_s"></p><div style="overflow-x:auto" id="n-heat" data-source="district_rollup national"></div></div>
+    <div class="wf-card" id="card-n-rank"><h2 class="wf-h" data-i18n="c_nrank"></h2><p class="wf-sub" data-i18n="c_nrank_s"></p><div class="wf-sortbar" id="n-sort"></div><div class="wf-legend" id="n-rank-leg"></div><div id="n-rank" data-source="district_rollup national"></div><p class="wf-note" data-i18n="n_note"></p></div>
+    <div id="n-steps" class="ds-steps"></div>
+  </section>
+
+  <!-- L5 -->
+  
+</div><!-- /wf -->
+</div>
+<script>{{JOIN:js/page/01_constants_and_indicator_labels.js,js/page/02_translations_en_nl.js,js/page/03_helpers.js,js/page/04_country_indicators.js,js/page/05_charts.js,js/page/06_tabs.js,js/page/07_render_step2_summary.js,js/page/08_step3_risk_assessment.js,js/page/09_step4_improvement_plan.js,js/page/10_editing_steps3_4.js,js/page/11_excel_export_steps3_5.js,js/page/12_submission_package.js,js/page/13_step5_progress.js,js/page/14_compare_two_assessments.js,js/page/15_dashboard_steps3_5_aggregated.js,js/page/16_dashboard_database_source.js,js/page/17_dashboard_country_setup.js,js/page/18_dashboard_headline_kpis.js,js/page/19_dashboard_jmp_view.js,js/page/20_import_kobo_csv.js,js/page/21_import_washfit_excel.js,js/page/22_start_up.js,js/page/23_excel_template_maps.js,js/page/24_excel_export_step2.js}}</script>
+
+<!-- Facility name fallback modal (v33) -->
+<div id="wf-facility-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);align-items:center;justify-content:center;">
+  <div style="background:var(--bg,#fff);color:var(--fg,#111);border-radius:12px;padding:2rem 2.5rem;max-width:420px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,.3);">
+    <h2 style="margin:0 0 .5rem;font-size:1.2rem;">Facility information</h2>
+    <p style="margin:0 0 1.2rem;font-size:.9rem;opacity:.7;">Could not detect the facility name from the filename. Please fill in below.</p>
+    <label style="display:block;margin-bottom:.8rem;">
+      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;">Facility name <span style="color:red">*</span></span>
+      <input id="wf-modal-name" type="text" placeholder="e.g. Health centre 01"
+        style="width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--border,#ccc);border-radius:6px;font-size:1rem;background:var(--input-bg,#f8f8f8);color:var(--fg,#111);">
+    </label>
+    <label style="display:block;margin-bottom:1.2rem;">
+      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;">Assessment date</span>
+      <input id="wf-modal-date" type="date"
+        style="width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--border,#ccc);border-radius:6px;font-size:1rem;background:var(--input-bg,#f8f8f8);color:var(--fg,#111);">
+    </label>
+    <div style="display:flex;gap:.8rem;justify-content:flex-end;">
+      <button id="wf-modal-cancel" style="padding:.5rem 1.2rem;border-radius:6px;border:1px solid var(--border,#ccc);background:transparent;color:var(--fg,#111);cursor:pointer;font-size:.95rem;">Cancel</button>
+      <button id="wf-modal-ok" style="padding:.5rem 1.4rem;border-radius:6px;border:none;background:#1a7f5a;color:#fff;cursor:pointer;font-size:.95rem;font-weight:600;">Confirm</button>
+    </div>
+  </div>
+</div>
+<script>{{FILE:js/09_facility_modal.js}}</script>
+
+</body>
+</html>
