@@ -408,3 +408,4 @@ div.pl-td{cursor:default;background:color-mix(in srgb,var(--color-fg) 5%,transpa
 #card-s-jmp .wf-dombar-sep,#card-s-jmp .wf-dombar-jmp,#card-s-jmp .wf-dombar-hdr,#s-jmp-leg{display:none!important}
 #card-s-jmp .wf-dombar-row{padding:5px 0}
 .wf-progress-hint{font-size:var(--cds-font-size-caption);color:var(--color-fg);opacity:.55;font-style:italic}
+.wf-banner-img img[hidden]{display:none!important}
