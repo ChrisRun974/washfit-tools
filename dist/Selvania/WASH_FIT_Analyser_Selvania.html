@@ -742,8 +742,8 @@ div.pl-td{cursor:default;background:color-mix(in srgb,var(--color-fg) 5%,transpa
   <div class="wf-import-wrap">
     <div class="wf-import-hero">
       <div class="wf-import-icon">📋</div>
-      <div class="wf-import-title">Import assessment data</div>
-      <div class="wf-import-lead">Load a KoboToolbox CSV export or a WHO WASH FIT Excel file to open it in the WASH FIT Analyser.</div>
+      <div class="wf-import-title" data-i18n="imp_title">Import assessment data</div>
+      <div class="wf-import-lead" data-i18n="imp_lead">Load a KoboToolbox CSV export or a WHO WASH FIT Excel file to open it in the WASH FIT Analyser.</div>
     </div>
     <div class="imp-mode" id="imp-mode" role="group">
       <button type="button" data-m="one" aria-pressed="true"><b data-i18n="imp_m_one"></b><small data-i18n="imp_m_one_s"></small></button>
@@ -762,8 +762,8 @@ div.pl-td{cursor:default;background:color-mix(in srgb,var(--color-fg) 5%,transpa
     <div class="wf-drop" id="imp-drop" tabindex="0" role="button">
       <input type="file" id="imp-file" accept=".csv,.tsv,.xlsx,.xls" style="display:none">
       <div class="wf-drop-icon">📂</div>
-      <div class="wf-drop-label">Drop a file here, or click to choose</div>
-      <div class="wf-drop-sub">KoboToolbox CSV export · WHO WASH FIT Excel (one file per facility)</div>
+      <div class="wf-drop-label" data-i18n="imp_drop">Drop a file here, or click to choose</div>
+      <div class="wf-drop-sub" data-i18n="imp_drop_s">KoboToolbox CSV export · WHO WASH FIT Excel (one file per facility)</div>
     </div>
     </div>
     <div class="wf-import-status" id="imp-status" hidden></div>
@@ -1606,6 +1606,10 @@ T.es = {
 };
 
 T.en.export_es = 'Spanish workbook (ES)'; T.nl.export_es = 'Spaanse werkmap (ES)'; T.es.export_es = 'Libro en español (ES)';
+
+Object.assign(T.en, {"imp_title": "Import assessment data", "imp_lead": "Load a KoboToolbox CSV export or a WHO WASH FIT Excel file to open it in the WASH FIT Analyser.", "imp_drop": "Drop a file here, or click to choose", "imp_drop_s": "KoboToolbox CSV export · WHO WASH FIT Excel (one file per facility)", "fm_title": "Facility information", "fm_lead": "Could not detect the facility name from the filename. Please fill in below.", "fm_name": "Facility name", "fm_date": "Assessment date", "fm_cancel": "Cancel", "fm_ok": "Confirm", "imp_n1": "{n} facility imported from {f}.", "imp_n": "{n} facilities imported from {f}.", "imp_new": "← New import", "imp_reading": "Reading {f}…", "imp_err_rows": "No valid facility rows found. Check the file has facility names and score columns."});
+Object.assign(T.nl, {"imp_title": "Beoordelingsgegevens importeren", "imp_lead": "Laad een KoboToolbox CSV-export of een WHO WASH FIT Excel-bestand om het te openen in de WASH FIT Analyser.", "imp_drop": "Sleep een bestand hierheen, of klik om te kiezen", "imp_drop_s": "KoboToolbox CSV-export · WHO WASH FIT Excel (één bestand per faciliteit)", "fm_title": "Gegevens van de faciliteit", "fm_lead": "De naam van de faciliteit kon niet uit de bestandsnaam worden gehaald. Vul hieronder in.", "fm_name": "Naam van de faciliteit", "fm_date": "Datum van de beoordeling", "fm_cancel": "Annuleren", "fm_ok": "Bevestigen", "imp_n1": "{n} faciliteit geïmporteerd uit {f}.", "imp_n": "{n} faciliteiten geïmporteerd uit {f}.", "imp_new": "← Nieuwe import", "imp_reading": "{f} wordt gelezen…", "imp_err_rows": "Geen geldige faciliteiten gevonden. Controleer of het bestand namen van faciliteiten en scores bevat."});
+Object.assign(T.es, {"imp_title": "Importar datos de evaluación", "imp_lead": "Cargue una exportación CSV de KoboToolbox o un archivo Excel WASH FIT de la OMS para abrirlo en el Analizador WASH FIT.", "imp_drop": "Suelte un archivo aquí, o haga clic para elegirlo", "imp_drop_s": "Exportación CSV de KoboToolbox · Excel WASH FIT de la OMS (un archivo por establecimiento)", "fm_title": "Información del establecimiento", "fm_lead": "No se pudo detectar el nombre del establecimiento en el nombre del archivo. Complételo a continuación.", "fm_name": "Nombre del establecimiento", "fm_date": "Fecha de la evaluación", "fm_cancel": "Cancelar", "fm_ok": "Confirmar", "imp_n1": "{n} establecimiento importado desde {f}.", "imp_n": "{n} establecimientos importados desde {f}.", "imp_new": "← Nueva importación", "imp_reading": "Leyendo {f}…", "imp_err_rows": "No se encontraron establecimientos válidos. Verifique que el archivo tenga nombres de establecimientos y puntuaciones."});
 
 /*==============================================================================
  * PAGE SCRIPT, PART 3: small helpers used everywhere
@@ -4007,19 +4011,19 @@ function processTable(tableOrPromise, fileName) {
     if(window.WF._afterImport){ var cb=window.WF._afterImport; window.WF._afterImport=null; cb(addedRows, fileName, dupSkipped); return; }
     if(window.WF._afterImport){ var cb=window.WF._afterImport; window.WF._afterImport=null; cb(addedRows, fileName, dupSkipped); return; }
     if(n===0&&append&&dupSkipped){ showImportError('This assessment is already loaded (same facility and date).'); return; }
-    if(n===0){ showImportError('No valid facility rows found. Check the file has facility names and score columns.'); return; }
+    if(n===0){ showImportError(t('imp_err_rows')); return; }
     if(window.WF._cmpSlot){ var sl=window.WF._cmpSlot; window.WF._cmpSlot=null; if(statusEl) statusEl.hidden=true; window.cmpStore(sl,fileName); return; }
     if(window.cmpExit) window.cmpExit();
     if(statusEl) statusEl.hidden=true;
     if(resultsEl){
       resultsEl.hidden=false; resultsEl.innerHTML='';
       var msg=document.createElement('p'); msg.className='wf-import-ok';
-      msg.textContent=n+' facilit'+(n===1?'y':'ies')+' imported from '+fileName+'.';
+      msg.textContent=t(n===1?'imp_n1':'imp_n',{n:n,f:fileName});
       var btn=document.createElement('button'); btn.className='wf-btn-primary';
       btn.textContent=t('imp_btn');
       btn.onclick=function(){ showTab('summary',true); };
       var btn2=document.createElement('button'); btn2.className='wf-btn-secondary';
-      btn2.textContent='\u2190 New import';
+      btn2.textContent=t('imp_new');
       btn2.onclick=function(){
         resultsEl.hidden=true; if(statusEl) statusEl.hidden=true; if(errEl) errEl.hidden=true;
         var fi=document.getElementById('imp-file'); if(fi) fi.value='';
@@ -4034,7 +4038,7 @@ function processTable(tableOrPromise, fileName) {
 function handleImportFile(file) {
   if(!file) return;
   var sEl=document.getElementById('imp-status'), rEl=document.getElementById('imp-results'), eEl=document.getElementById('imp-err'), dEl=document.getElementById('imp-drop');
-  if(sEl){sEl.hidden=false; sEl.textContent='Reading '+file.name+'\u2026';}
+  if(sEl){sEl.hidden=false; sEl.textContent=t('imp_reading',{f:file.name});}
   window.WF._pendingRisk=null;
   if(rEl) rEl.hidden=true; if(eEl) eEl.hidden=true;
   if(dEl) dEl.classList.add('wf-drop--loading');
@@ -4566,21 +4570,21 @@ const KOBO_FORM_LABELS = {"Assessor_s":{"l":["assessor s","beoordelaar s"],"c":{
 <!-- Facility name fallback modal (v33) -->
 <div id="wf-facility-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);align-items:center;justify-content:center;">
   <div style="background:var(--bg,#fff);color:var(--fg,#111);border-radius:12px;padding:2rem 2.5rem;max-width:420px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,.3);">
-    <h2 style="margin:0 0 .5rem;font-size:1.2rem;">Facility information</h2>
-    <p style="margin:0 0 1.2rem;font-size:.9rem;opacity:.7;">Could not detect the facility name from the filename. Please fill in below.</p>
+    <h2 style="margin:0 0 .5rem;font-size:1.2rem;" data-i18n="fm_title">Facility information</h2>
+    <p style="margin:0 0 1.2rem;font-size:.9rem;opacity:.7;" data-i18n="fm_lead">Could not detect the facility name from the filename. Please fill in below.</p>
     <label style="display:block;margin-bottom:.8rem;">
-      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;">Facility name <span style="color:red">*</span></span>
+      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;"><span data-i18n="fm_name">Facility name</span> <span style="color:red">*</span></span>
       <input id="wf-modal-name" type="text" placeholder="e.g. Health centre 01"
         style="width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--border,#ccc);border-radius:6px;font-size:1rem;background:var(--input-bg,#f8f8f8);color:var(--fg,#111);">
     </label>
     <label style="display:block;margin-bottom:1.2rem;">
-      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;">Assessment date</span>
+      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;" data-i18n="fm_date">Assessment date</span>
       <input id="wf-modal-date" type="date"
         style="width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--border,#ccc);border-radius:6px;font-size:1rem;background:var(--input-bg,#f8f8f8);color:var(--fg,#111);">
     </label>
     <div style="display:flex;gap:.8rem;justify-content:flex-end;">
-      <button id="wf-modal-cancel" style="padding:.5rem 1.2rem;border-radius:6px;border:1px solid var(--border,#ccc);background:transparent;color:var(--fg,#111);cursor:pointer;font-size:.95rem;">Cancel</button>
-      <button id="wf-modal-ok" style="padding:.5rem 1.4rem;border-radius:6px;border:none;background:#1a7f5a;color:#fff;cursor:pointer;font-size:.95rem;font-weight:600;">Confirm</button>
+      <button id="wf-modal-cancel" style="padding:.5rem 1.2rem;border-radius:6px;border:1px solid var(--border,#ccc);background:transparent;color:var(--fg,#111);cursor:pointer;font-size:.95rem;" data-i18n="fm_cancel">Cancel</button>
+      <button id="wf-modal-ok" style="padding:.5rem 1.4rem;border-radius:6px;border:none;background:#1a7f5a;color:#fff;cursor:pointer;font-size:.95rem;font-weight:600;" data-i18n="fm_ok">Confirm</button>
     </div>
   </div>
 </div>

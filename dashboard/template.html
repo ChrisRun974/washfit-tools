@@ -232,21 +232,21 @@
 <!-- Facility name fallback modal (v33) -->
 <div id="wf-facility-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);align-items:center;justify-content:center;">
   <div style="background:var(--bg,#fff);color:var(--fg,#111);border-radius:12px;padding:2rem 2.5rem;max-width:420px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,.3);">
-    <h2 style="margin:0 0 .5rem;font-size:1.2rem;">Facility information</h2>
-    <p style="margin:0 0 1.2rem;font-size:.9rem;opacity:.7;">Could not detect the facility name from the filename. Please fill in below.</p>
+    <h2 style="margin:0 0 .5rem;font-size:1.2rem;" data-i18n="fm_title">Facility information</h2>
+    <p style="margin:0 0 1.2rem;font-size:.9rem;opacity:.7;" data-i18n="fm_lead">Could not detect the facility name from the filename. Please fill in below.</p>
     <label style="display:block;margin-bottom:.8rem;">
-      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;">Facility name <span style="color:red">*</span></span>
+      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;"><span data-i18n="fm_name">Facility name</span> <span style="color:red">*</span></span>
       <input id="wf-modal-name" type="text" placeholder="e.g. Health centre 01"
         style="width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--border,#ccc);border-radius:6px;font-size:1rem;background:var(--input-bg,#f8f8f8);color:var(--fg,#111);">
     </label>
     <label style="display:block;margin-bottom:1.2rem;">
-      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;">Assessment date</span>
+      <span style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.3rem;" data-i18n="fm_date">Assessment date</span>
       <input id="wf-modal-date" type="date"
         style="width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--border,#ccc);border-radius:6px;font-size:1rem;background:var(--input-bg,#f8f8f8);color:var(--fg,#111);">
     </label>
     <div style="display:flex;gap:.8rem;justify-content:flex-end;">
-      <button id="wf-modal-cancel" style="padding:.5rem 1.2rem;border-radius:6px;border:1px solid var(--border,#ccc);background:transparent;color:var(--fg,#111);cursor:pointer;font-size:.95rem;">Cancel</button>
-      <button id="wf-modal-ok" style="padding:.5rem 1.4rem;border-radius:6px;border:none;background:#1a7f5a;color:#fff;cursor:pointer;font-size:.95rem;font-weight:600;">Confirm</button>
+      <button id="wf-modal-cancel" style="padding:.5rem 1.2rem;border-radius:6px;border:1px solid var(--border,#ccc);background:transparent;color:var(--fg,#111);cursor:pointer;font-size:.95rem;" data-i18n="fm_cancel">Cancel</button>
+      <button id="wf-modal-ok" style="padding:.5rem 1.4rem;border-radius:6px;border:none;background:#1a7f5a;color:#fff;cursor:pointer;font-size:.95rem;font-weight:600;" data-i18n="fm_ok">Confirm</button>
     </div>
   </div>
 </div>
