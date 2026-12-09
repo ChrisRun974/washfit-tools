@@ -347,19 +347,19 @@ function processTable(tableOrPromise, fileName) {
     if(window.WF._afterImport){ var cb=window.WF._afterImport; window.WF._afterImport=null; cb(addedRows, fileName, dupSkipped); return; }
     if(window.WF._afterImport){ var cb=window.WF._afterImport; window.WF._afterImport=null; cb(addedRows, fileName, dupSkipped); return; }
     if(n===0&&append&&dupSkipped){ showImportError('This assessment is already loaded (same facility and date).'); return; }
-    if(n===0){ showImportError('No valid facility rows found. Check the file has facility names and score columns.'); return; }
+    if(n===0){ showImportError(t('imp_err_rows')); return; }
     if(window.WF._cmpSlot){ var sl=window.WF._cmpSlot; window.WF._cmpSlot=null; if(statusEl) statusEl.hidden=true; window.cmpStore(sl,fileName); return; }
     if(window.cmpExit) window.cmpExit();
     if(statusEl) statusEl.hidden=true;
     if(resultsEl){
       resultsEl.hidden=false; resultsEl.innerHTML='';
       var msg=document.createElement('p'); msg.className='wf-import-ok';
-      msg.textContent=n+' facilit'+(n===1?'y':'ies')+' imported from '+fileName+'.';
+      msg.textContent=t(n===1?'imp_n1':'imp_n',{n:n,f:fileName});
       var btn=document.createElement('button'); btn.className='wf-btn-primary';
       btn.textContent=t('imp_btn');
       btn.onclick=function(){ showTab('summary',true); };
       var btn2=document.createElement('button'); btn2.className='wf-btn-secondary';
-      btn2.textContent='\u2190 New import';
+      btn2.textContent=t('imp_new');
       btn2.onclick=function(){
         resultsEl.hidden=true; if(statusEl) statusEl.hidden=true; if(errEl) errEl.hidden=true;
         var fi=document.getElementById('imp-file'); if(fi) fi.value='';
@@ -374,7 +374,7 @@ function processTable(tableOrPromise, fileName) {
 function handleImportFile(file) {
   if(!file) return;
   var sEl=document.getElementById('imp-status'), rEl=document.getElementById('imp-results'), eEl=document.getElementById('imp-err'), dEl=document.getElementById('imp-drop');
-  if(sEl){sEl.hidden=false; sEl.textContent='Reading '+file.name+'\u2026';}
+  if(sEl){sEl.hidden=false; sEl.textContent=t('imp_reading',{f:file.name});}
   window.WF._pendingRisk=null;
   if(rEl) rEl.hidden=true; if(eEl) eEl.hidden=true;
   if(dEl) dEl.classList.add('wf-drop--loading');
