@@ -174,7 +174,9 @@ When a rule changes on purpose (for example the risk thresholds), update the mat
 
 ## Licence
 
-Copyright (c) 2026 Christophe Valingot.
+Developed by Christophe Valingot for the UNICEF Latin America and Caribbean Regional Office (LACRO), 2026.
+
+Copyright (c) 2026 UNICEF
 
 - **Code:** MIT licence (`LICENSE`).
 - **Documentation, setup template and demonstration data:** Creative Commons Attribution 4.0 (`LICENSE-docs.md`).

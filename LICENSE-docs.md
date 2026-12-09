@@ -1,6 +1,6 @@
 LICENCE FOR THE DOCUMENTATION AND TEMPLATES
 
-Copyright (c) 2026 Christophe Valingot
+Copyright (c) 2026 UNICEF
 
 The documentation (README.md, GUIDE_country_dashboard.md, GUIDE_code.md and docs/), the country setup template (setup/) and the
 demonstration data (demo/) are licensed under the Creative Commons Attribution 4.0 International
