@@ -91,7 +91,7 @@ function renderProgress(id) {
     const rk = rIdx.get(x.c); if (rk) { const c = rkChip(rkLevel(rk.severity + rk.likelihood)); c.textContent = RK_ICON[rkLevel(rk.severity + rk.likelihood)] + ' ' + (rk.severity + rk.likelihood); c.classList.add('pl-rchip'); meta.appendChild(c); }
     tx.appendChild(meta);
     const pa = pIdx.get(x.c);
-    const pc = el('div', 'pg-plan'); if (pa) { pc.appendChild(el('div', null, '☑ ' + ((nl ? pa.action_nl : pa.action_en) || ''))); const sk = plStatusKey(pa.status); pc.appendChild(el('span', 'pl-st pl-st-' + sk, t('pl_s_' + sk))); } else pc.appendChild(el('span', 'wf-meta', '—'));
+    const pc = el('div', 'pg-plan'); if (pa) { pc.appendChild(el('div', null, '☑ ' + (lt(pa, 'action') || ''))); const sk = plStatusKey(pa.status); pc.appendChild(el('span', 'pl-st pl-st-' + sk, t('pl_s_' + sk))); } else pc.appendChild(el('span', 'wf-meta', '—'));
     row.append(tx, SYM(x.a), SYM(x.b), pc);
     tbl.appendChild(row);
   });

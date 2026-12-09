@@ -74,7 +74,7 @@ function showSubmitModal() {
       const b2 = el('div', 'sub-bar'); b2.append(close, a); body.appendChild(b2);
     } };
     msg.textContent = t('sub_working');
-    exportWashFitExcel(lang() === 'nl' ? 'nl' : 'en');
+    exportWashFitExcel(lang());
   };
   m.hidden = false;
 }

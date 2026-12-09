@@ -19,7 +19,7 @@ const RK_TOP = 15;
 let rkShowAll = false, rkLastId = null;
 
 const rkChip = (lvl) => el('span', 'wf-chip rk-' + lvl, RK_ICON[lvl] + ' ' + (lvl === 'none' ? t('rk_none_lvl') : t('rk_' + lvl)));
-const indLabel = (c) => { const i = IND_LABELS[c]; return i ? (lang() === 'nl' && i.nl ? i.nl : i.l) : c; };
+const indLabel = (c) => { const i = IND_LABELS[c]; return i ? ((i[lang()] || i.l)) : c; };
 const codeTxt = (c) => c.replace(/_/g, '');
 
 function rkTip(box) {
@@ -40,15 +40,15 @@ function rkTip(box) {
 
 function rkTipNodes(r) {
   const nl = lang() === 'nl';
-  const out = [el('div', 'wf-tip-t', codeTxt(r.indicator) + ' · ' + dname(r.domain)), el('div', 'rk-tip-h', nl ? r.problem_nl : r.problem_en)];
+  const out = [el('div', 'wf-tip-t', codeTxt(r.indicator) + ' · ' + dname(r.domain)), el('div', 'rk-tip-h', lt(r, 'problem'))];
   const row = (l, v) => { const d = el('div', 'wf-tip-r'); d.append(el('span', null, l), el('b', null, v)); return d; };
   out.push(row(t('rk_ws'), r.score === 0 ? t('sc0') : t('sc1')));
   out.push(row(t('rk_sev'), r.severity + ' / 10'));
   out.push(row(t('rk_lik'), r.likelihood + ' / 10'));
   out.push(row(t('rk_risk'), r.risk + ' / 20 · ' + t('rk_' + r.level)));
   const p = (k, txt) => { if (!txt) return; const d = el('div', 'rk-tip-p'); d.append(el('b', null, t(k) + ' '), document.createTextNode(txt)); out.push(d); };
-  p('rk_cons', nl ? r.consequence_nl : r.consequence_en);
-  p('rk_why', nl ? r.lik_note_nl : r.lik_note_en);
+  p('rk_cons', lt(r, 'consequence'));
+  p('rk_why', lt(r, 'lik_note'));
   p('rk_obs', nl ? (r.obs_nl || r.obs_en) : (r.obs_en || r.obs_nl));
   if (r.climate) out.push(el('div', 'rk-tip-p', '☂ ' + t('rk_clim_l')));
   return out;
@@ -149,11 +149,11 @@ function renderRisk(id) {
     row.appendChild(el('div', 'rk-rank', String(i + 1)));
     const tx = el('div', 'rk-txt');
     if (editing) {
-      const pi = el('input', 'rk-in rk-in-prob'); pi.type = 'text'; pi.value = (nl ? r.problem_nl : r.problem_en) || '';
+      const pi = el('input', 'rk-in rk-in-prob'); pi.type = 'text'; pi.value = lt(r, 'problem') || '';
       pi.setAttribute('aria-label', t('rk_gap') + ' ' + codeTxt(r.indicator));
-      pi.addEventListener('change', () => save(r, { problem_en: pi.value, problem_nl: pi.value }));
+      pi.addEventListener('change', () => save(r, { problem_en: pi.value, problem_nl: pi.value, problem_es: pi.value }));
       tx.appendChild(pi);
-    } else tx.appendChild(el('div', 'rk-prob', nl ? r.problem_nl : r.problem_en));
+    } else tx.appendChild(el('div', 'rk-prob', lt(r, 'problem')));
     const meta = el('div', 'rk-meta');
     const dot = el('i', 'rk-dot'); dot.style.background = color(DCOL[r.domain]); meta.appendChild(dot);
     meta.appendChild(document.createTextNode(codeTxt(r.indicator) + ' · ' + dname(r.domain) + ' · ' + (r.score === 0 ? t('rk_s0') : t('rk_s1'))));
@@ -192,7 +192,7 @@ function renderRisk(id) {
     const w = el('div', 'rk-nalist'); w.appendChild(el('div', 'wf-meta', t('rk_na_list', { n: naRows.length })));
     naRows.forEach((r) => { const lab = el('label', 'rk-na'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = true;
       cb.addEventListener('change', () => { r.na = cb.checked; wfOvPut('risk', r, { na: cb.checked }); wfRerender(id); });
-      lab.append(cb, document.createTextNode(' ' + codeTxt(r.indicator) + ' — ' + ((nl ? r.problem_nl : r.problem_en) || indLabel(r.indicator)))); w.appendChild(lab); });
+      lab.append(cb, document.createTextNode(' ' + codeTxt(r.indicator) + ' — ' + (lt(r, 'problem') || indLabel(r.indicator)))); w.appendChild(lab); });
     listBox.appendChild(w);
   }
   if (!editing && sorted.length > RK_TOP) {
@@ -268,7 +268,7 @@ function rkMatrix(box, rs) {
     if (v.length > 1 && rad >= 7) gg.append('text').attr('x', X(l) + cs / 2).attr('y', Y(s) + cs / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').text(v.length)
       .style('fill', lvl === 'low' ? '#3b2a00' : '#fff').style('font-size', '10px').style('font-weight', 600).style('pointer-events', 'none');
     gg.on('mousemove', (ev) => tt.show(ev, [el('div', 'wf-tip-t', t('rk_sev') + ' ' + s + ' · ' + t('rk_lik') + ' ' + l + ' = ' + (s + l)),
-      ...v.slice(0, 8).map((r) => el('div', 'rk-tip-p', codeTxt(r.indicator) + ' — ' + (lang() === 'nl' ? r.problem_nl : r.problem_en))),
+      ...v.slice(0, 8).map((r) => el('div', 'rk-tip-p', codeTxt(r.indicator) + ' — ' + lt(r, 'problem'))),
       ...(v.length > 8 ? [el('div', 'rk-tip-p', '+' + (v.length - 8))] : [])]))
       .on('mouseleave', () => tt.hide());
   });

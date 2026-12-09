@@ -45,16 +45,18 @@ function wfPatchSteps(xml, indicatorMap, ctx) {
   const plan = new Map(D.improvement_plan.filter(inR).map((r) => [r.indicator, r]));
   const score = new Map(D.indicator_scores.filter(inR).map((r) => [r.indicator, r.score]));
   const SEL = plSelSet(id, rnd);
+  const ES = window.WF._xlLang === 'es', L = (en, es) => (ES ? es : en);
+  const tx = (o, k) => (ES ? (o[k + '_es'] || o[k + '_en'] || o[k + '_nl']) : (o[k + '_en'] || o[k + '_nl'])) || '';
   const fileRows = {}; Object.entries(indicatorMap).forEach(([f, rs]) => { fileRows[f] = new Map(rs.map(([n, c]) => [n, c])); });
   // headers
-  xml = wfPatchRow(xml, 1, { T: { t: 's', v: 'Step 4 — planning tags read by the WASH FIT Analyser' } });
+  xml = wfPatchRow(xml, 1, { T: { t: 's', v: L('Step 4 — planning tags read by the WASH FIT Analyser', 'Tarea 4: etiquetas de planificación leídas por el Analizador WASH FIT') } });
   const so = ctx.signoff;
-  xml = wfPatchRow(xml, 2, { A: { t: 's', v: 'Assessment date: ' + (ctx.date || '') }, T: so ? { t: 's', v: 'Plan signed off by ' + so.name + (so.role ? ' (' + so.role + ')' : '') + ' on ' + so.date } : null });
-  xml = wfPatchRow(xml, 3, { I: { t: 's', v: 'Risk score = G + H (0–20).\nHigh ≥ 15 · Medium 7–14 · Low ≤ 6.' },
-    K: { t: 's', v: 'Target date (month)' }, L: { t: 's', v: 'Resources needed (estimated cost, source)' }, N: { t: 's', v: 'Costs/expenditure to date (' + cur + ')' },
-    T: { t: 's', v: 'Timeframe\n(Short term (quick win) = within 6 months · Medium term = within 1 year)' },
-    U: { t: 's', v: 'Resources\n(Facility + community = own means · External funding)' }, V: { t: 's', v: 'Estimated budget (' + cur + ')' },
-    W: { t: 's', v: 'Included in the plan\n(Yes / No — decided by the facility manager)' } });
+  xml = wfPatchRow(xml, 2, { A: { t: 's', v: L('Assessment date: ', 'Fecha de la evaluación: ') + (ctx.date || '') }, T: so ? { t: 's', v: 'Plan signed off by ' + so.name + (so.role ? ' (' + so.role + ')' : '') + ' on ' + so.date } : null });
+  xml = wfPatchRow(xml, 3, { I: { t: 's', v: L('Risk score = G + H (0–20).\nHigh ≥ 15 · Medium 7–14 · Low ≤ 6.', 'Puntuación del riesgo = G + H (0–20).\nAlto ≥ 15 · Medio 7–14 · Bajo ≤ 6.') },
+    K: { t: 's', v: L('Target date (month)', 'Fecha prevista (mes)') }, L: { t: 's', v: L('Resources needed (estimated cost, source)', 'Recursos necesarios (costo estimado, fuente)') }, N: { t: 's', v: L('Costs/expenditure to date (', 'Gastos a la fecha (') + cur + ')' },
+    T: { t: 's', v: L('Timeframe\n(Short term (quick win) = within 6 months · Medium term = within 1 year)', 'Plazo\n(Corto plazo (solución rápida) = en 6 meses · Mediano plazo = en 1 año)') },
+    U: { t: 's', v: L('Resources\n(Facility + community = own means · External funding)', 'Recursos\n(Establecimiento + comunidad = medios propios · Financiamiento externo)') }, V: { t: 's', v: L('Estimated budget (', 'Presupuesto estimado (') + cur + ')' },
+    W: { t: 's', v: L('Included in the plan\n(Yes / No — decided by the facility manager)', 'Incluida en el plan\n(Sí / No — decide la dirección del establecimiento)') } });
   // Which indicator sits on each row of "Steps 3-5": the English template links column D to the
   // domain sheets by formula; the Dutch template writes the indicator code in column B.
   const CODE_RE = /^(W|S|HCWM|H|EC|E|M)_\d+[ab]?$/;
@@ -68,22 +70,22 @@ function wfPatchSteps(xml, indicatorMap, ctx) {
       B: sheet ? { t: 'f', f: "'" + sheet + "'!A" + srow, v: code } : (added ? { t: 's', v: code } : undefined),
       D: sheet ? { t: 'f', f: "IF(ISBLANK('" + sheet + "'!H" + srow + "),\"Not assessed\",'" + sheet + "'!H" + srow + ')', v: sc == null ? 'Not assessed' : sc }
                : (sc == null ? { t: 's', v: added ? 'Not assessed' : 'Niet beoordeeld' } : { t: 'n', v: sc }),
-      E: r ? { t: 's', v: r.na ? 'N/A — not applicable to this facility' : (r.problem_en || r.problem_nl || '') } : null,
-      F: r && !r.na && (r.consequence_en || r.lik_note_en) ? { t: 's', v: [r.consequence_en, r.lik_note_en ? 'Likelihood: ' + r.lik_note_en : null].filter(Boolean).join('. ') } : null,
+      E: r ? { t: 's', v: r.na ? L('N/A — not applicable to this facility', 'N/A — no aplica a este establecimiento') : tx(r, 'problem') } : null,
+      F: r && !r.na && (r.consequence_en || r.lik_note_en) ? { t: 's', v: [r.consequence_en, r.lik_note_en ? L('Likelihood: ', 'Probabilidad: ') + r.lik_note_en : null].filter(Boolean).join('. ') } : null,
       G: r && !r.na && r.severity != null ? { t: 'n', v: r.severity } : null,
       H: r && !r.na && r.likelihood != null ? { t: 'n', v: r.likelihood } : null,
       I: { t: 'f', f: 'IF(AND(ISNUMBER(G' + rn + '),ISNUMBER(H' + rn + ')),G' + rn + '+H' + rn + ',"")', v: sum },
-      J: hasAct ? { t: 's', v: p.action_en || p.action_nl } : null,
+      J: hasAct ? { t: 's', v: tx(p, 'action') } : null,
       K: hasAct && p.target ? { t: 's', v: wfMonthTxt(p.target) } : null,
-      L: hasAct ? { t: 's', v: (p.budget != null ? (p.budget ? cur + ' ' + p.budget.toLocaleString('en-US') : 'No cost') + ' — ' : '') + (p.funding === 'ext' ? 'external funding needed' : 'facility + community (own means)') } : null,
-      M: hasAct && (p.responsible_en || p.responsible_nl) ? { t: 's', v: p.responsible_en || p.responsible_nl } : null,
+      L: hasAct ? { t: 's', v: (p.budget != null ? (p.budget ? cur + ' ' + p.budget.toLocaleString('en-US') : L('No cost', 'Sin costo')) + ' — ' : '') + (p.funding === 'ext' ? L('external funding needed', 'financiamiento externo') : L('facility + community (own means)', 'establecimiento + comunidad (medios propios)')) } : null,
+      M: hasAct && (p.responsible_en || p.responsible_nl) ? { t: 's', v: tx(p, 'responsible') } : null,
       N: inPlan && p.spent ? { t: 'n', v: p.spent } : null,
       O: inPlan && p.status && !/not planned/i.test(p.status) ? { t: 's', v: p.status } : null,
-      S: hasAct && (p.why_en || p.why_nl) ? { t: 's', v: 'Rationale: ' + (p.why_en || p.why_nl) } : null,
-      T: hasAct ? { t: 's', v: p.horizon === 'mt' ? 'Medium term' : 'Short term (quick win)' } : null,
-      U: hasAct ? { t: 's', v: p.funding === 'ext' ? 'External funding' : 'Facility + community' } : null,
+      S: hasAct && (p.why_en || p.why_nl) ? { t: 's', v: L('Rationale: ', 'Justificación: ') + tx(p, 'why') } : null,
+      T: hasAct ? { t: 's', v: p.horizon === 'mt' ? L('Medium term', 'Mediano plazo') : L('Short term (quick win)', 'Corto plazo (solución rápida)') } : null,
+      U: hasAct ? { t: 's', v: p.funding === 'ext' ? L('External funding', 'Financiamiento externo') : L('Facility + community', 'Establecimiento + comunidad') } : null,
       V: hasAct && p.budget != null ? { t: 'n', v: p.budget } : null,
-      W: hasAct ? { t: 's', v: inPlan ? 'Yes' : 'No' } : null,
+      W: hasAct ? { t: 's', v: inPlan ? L('Yes', 'Sí') : 'No' } : null,
     };
     Object.keys(cells).forEach((k) => { if (cells[k] === undefined) delete cells[k]; });
     return cells;
@@ -117,7 +119,7 @@ function wfPatchSteps(xml, indicatorMap, ctx) {
   });
   // drop-down lists for T, U, W and widths for the new columns
   const endRow = Math.max(101, rn);
-  const dv = '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="T4:T' + endRow + '"><formula1>"Short term (quick win),Medium term"</formula1></dataValidation>' +
+  const dv = '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="T4:T' + endRow + '"><formula1>"' + (ES ? 'Corto plazo (solución rápida),Mediano plazo' : 'Short term (quick win),Medium term') + '"</formula1></dataValidation>' +
     '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="U4:U' + endRow + '"><formula1>"Facility + community,External funding"</formula1></dataValidation>' +
     '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="W4:W' + endRow + '"><formula1>"Yes,No"</formula1></dataValidation>' +
     '<dataValidation type="decimal" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" sqref="V4:V' + endRow + '"><formula1>0</formula1></dataValidation>';

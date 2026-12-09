@@ -4,8 +4,10 @@
  * (scBand: red below 33, amber below 66, green from 66), DOM shortcuts ($, el),
  * access to tables (rows, status), JMP chips, tooltips and chart legends.
  ==============================================================================*/
-const lang = () => { const p = dash.params().lang; return ['en','nl'].includes(p) ? p : 'en'; };
+const lang = () => { const p = dash.params().lang; return ['en','nl','es'].includes(p) ? p : 'en'; };
 const t = (k, vars) => { let s = (T[lang()][k] ?? T.en[k] ?? k); if (vars) Object.entries(vars).forEach(([a, b]) => { s = s.split('{' + a + '}').join(b); }); return s; };
+/* text field of a record in the current language, falling back to English then Dutch */
+const lt = (r, f) => (r ? (r[f + '_' + lang()] || r[f + '_en'] || r[f + '_nl'] || '') : '');
 const loc = () => ({ nl: 'nl-NL', es: 'es-419', pt: 'pt-BR' }[lang()] || 'en-GB');
 const pct = (v) => (v == null ? '—' : new Intl.NumberFormat(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v) + '%');
 const pct0 = (v) => (v == null ? '—' : Math.round(v) + '%');

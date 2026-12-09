@@ -49,8 +49,8 @@ function plDownload(id, items) {
   const H = ['Facility', 'Assessment date', 'Indicator', 'Domain', 'Problem', 'Risk score', 'Risk level', 'Action', 'Timeframe', 'Resources', 'Estimated budget (' + CUR() + ')', 'Target month', 'Responsible', 'Status'];
   const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const lines = [H.map(q).join(';')];
-  items.forEach((r) => lines.push([f.facility || id, f.date || r.date, r.indicator, dname(r.domain), r.rk ? (nl ? r.rk.problem_nl : r.rk.problem_en) : '', r.risk ?? '', r.level ? t('rk_' + r.level) : '',
-    nl ? r.action_nl : r.action_en, t('pl_h_' + r.horizon), t('pl_f_' + r.funding), r.budget ?? '', r.target || '', (nl ? r.responsible_nl : r.responsible_en) || '', r.status && plStatusKey(r.status) !== 'none' ? r.status : 'Not yet started'].map(q).join(';')));
+  items.forEach((r) => lines.push([f.facility || id, f.date || r.date, r.indicator, dname(r.domain), r.rk ? lt(r.rk, 'problem') : '', r.risk ?? '', r.level ? t('rk_' + r.level) : '',
+    lt(r, 'action'), t('pl_h_' + r.horizon), t('pl_f_' + r.funding), r.budget ?? '', r.target || '', lt(r, 'responsible') || '', r.status && plStatusKey(r.status) !== 'none' ? r.status : 'Not yet started'].map(q).join(';')));
   const tot = items.reduce((s, r) => s + (r.budget || 0), 0);
   lines.push(['', '', '', '', '', '', '', 'TOTAL (' + items.length + ')', '', '', tot, '', '', ''].map(q).join(';'));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -164,21 +164,21 @@ function renderPlan(id) {
   shown.forEach((r) => {
     const row = el(editing ? 'div' : 'label', 'pl-row' + (r.on ? '' : ' off') + (editing ? ' pl-edit' : '') + (r.virtual ? ' pl-virtual' : ''));
     const cb = el('input', 'pl-cb'); cb.type = 'checkbox'; cb.checked = r.on; cb.disabled = r.virtual;
-    cb.setAttribute('aria-label', t('pl_incl') + ' — ' + ((nl ? r.action_nl : r.action_en) || codeTxt(r.indicator)));
+    cb.setAttribute('aria-label', t('pl_incl') + ' — ' + (lt(r, 'action') || codeTxt(r.indicator)));
     cb.addEventListener('change', () => { if (cb.checked) SEL.add(r.indicator); else SEL.delete(r.indicator); plSave(id, lastR); wfDirty(); plRerender(id); });
     const c0 = el('div', 'pl-cbw'); c0.appendChild(cb); row.appendChild(c0);
     const tx = el('div', 'rk-txt');
     if (editing) {
-      const ai = el('input', 'rk-in pl-in-act'); ai.type = 'text'; ai.value = (nl ? r.action_nl : r.action_en) || ''; ai.placeholder = t('pl_act_ph');
+      const ai = el('input', 'rk-in pl-in-act'); ai.type = 'text'; ai.value = lt(r, 'action') || ''; ai.placeholder = t('pl_act_ph');
       ai.setAttribute('aria-label', t('pl_action') + ' ' + codeTxt(r.indicator));
       ai.addEventListener('change', () => save(r, { action_en: ai.value, action_nl: ai.value, why_en: r.src && r.src.why_en ? r.src.why_en : 'Defined by the facility team', why_nl: r.src && r.src.why_nl ? r.src.why_nl : 'Bepaald door het faciliteitsteam' }));
-      const ri = el('input', 'rk-in pl-in-resp'); ri.type = 'text'; ri.value = (nl ? r.responsible_nl : r.responsible_en) || ''; ri.placeholder = t('pl_resp');
+      const ri = el('input', 'rk-in pl-in-resp'); ri.type = 'text'; ri.value = lt(r, 'responsible') || ''; ri.placeholder = t('pl_resp');
       ri.addEventListener('change', () => save(r, { responsible_en: ri.value, responsible_nl: ri.value }));
       tx.append(ai, ri);
-    } else tx.appendChild(el('div', 'rk-prob', r.virtual ? t('pl_noact') : (nl ? r.action_nl : r.action_en)));
+    } else tx.appendChild(el('div', 'rk-prob', r.virtual ? t('pl_noact') : lt(r, 'action')));
     const meta = el('div', 'rk-meta');
     const dot = el('i', 'rk-dot'); dot.style.background = color(DCOL[r.domain]); meta.appendChild(dot);
-    meta.appendChild(document.createTextNode(codeTxt(r.indicator) + ' · ' + (r.rk ? (nl ? r.rk.problem_nl : r.rk.problem_en) : dname(r.domain))));
+    meta.appendChild(document.createTextNode(codeTxt(r.indicator) + ' · ' + (r.rk ? lt(r.rk, 'problem') : dname(r.domain))));
     if (r.level) { const c = rkChip(r.level); c.textContent = RK_ICON[r.level] + ' ' + (r.risk == null ? '—' : r.risk); c.classList.add('pl-rchip'); meta.appendChild(c); }
     const sk = plStatusKey(r.status); if (r.on && sk !== 'todo' && sk !== 'none') meta.appendChild(el('span', 'pl-st pl-st-' + sk, t('pl_s_' + sk)));
     tx.appendChild(meta);
@@ -198,15 +198,15 @@ function renderPlan(id) {
       row.append(tx, plHorChip(r.horizon), plFundChip(r.funding), el('div', 'pl-tg', plMonth(r.target)), el('div', 'pl-r pl-bud', r.budget ? usd(r.budget) : (r.budget === 0 ? t('pl_nocost') : '—')));
     }
     if (!editing && !r.virtual) row.addEventListener('mousemove', (ev) => {
-      const nodes = [el('div', 'wf-tip-t', codeTxt(r.indicator) + ' · ' + dname(r.domain)), el('div', 'rk-tip-h', nl ? r.action_nl : r.action_en)];
+      const nodes = [el('div', 'wf-tip-t', codeTxt(r.indicator) + ' · ' + dname(r.domain)), el('div', 'rk-tip-h', lt(r, 'action'))];
       const rr = (l, v) => { const d = el('div', 'wf-tip-r'); d.append(el('span', null, l), el('b', null, v)); return d; };
-      if (r.rk) nodes.push(el('div', 'rk-tip-p', (nl ? r.rk.problem_nl : r.rk.problem_en)));
+      if (r.rk) nodes.push(el('div', 'rk-tip-p', lt(r.rk, 'problem')));
       if (r.level && r.risk != null) nodes.push(rr(t('rk_risk'), r.risk + ' / 20 · ' + t('rk_' + r.level)));
       nodes.push(rr(t('pl_tf'), t('pl_h_' + r.horizon)), rr(t('pl_res'), t('pl_f_' + r.funding)), rr(t('pl_budget'), r.budget ? usd(r.budget) : (r.budget === 0 ? t('pl_nocost') : '—')),
-        rr(t('pl_target'), plMonth(r.target)), rr(t('pl_resp'), (nl ? r.responsible_nl : r.responsible_en) || '—'), rr(t('pl_incl'), r.on ? t('pl_yes') : t('pl_no')));
+        rr(t('pl_target'), plMonth(r.target)), rr(t('pl_resp'), lt(r, 'responsible') || '—'), rr(t('pl_incl'), r.on ? t('pl_yes') : t('pl_no')));
       if (r.on && sk !== 'none') nodes.push(rr(t('pl_status'), t('pl_s_' + sk)));
       if (r.on && r.spent) nodes.push(rr(t('pl_spent'), usd(r.spent)));
-      const why = nl ? (r.why_nl || r.why_en) : r.why_en; if (why) { const d = el('div', 'rk-tip-p'); d.append(el('b', null, t('pl_why') + ' '), document.createTextNode(why)); nodes.push(d); }
+      const why = lt(r, 'why'); if (why) { const d = el('div', 'rk-tip-p'); d.append(el('b', null, t('pl_why') + ' '), document.createTextNode(why)); nodes.push(d); }
       tt.show(ev, nodes);
     });
     row.addEventListener('mouseleave', () => tt.hide());

@@ -8,7 +8,8 @@
 /* ---------- editing core: Steps 3–4 entered or changed in the Analyser ---------- */
 const WF_EDIT = { risk: false, plan: false };
 const WF_CFG_KEY = 'wf-config';
-function wfCfg() { let c = {}; try { c = JSON.parse(window.localStorage.getItem(WF_CFG_KEY) || '{}'); } catch (e) { c = {}; } return Object.assign({ currency: 'USD', dmEmail: '', manager: '', role: '' }, c); }
+function wfCfg() { let c = {}; try { c = JSON.parse(window.localStorage.getItem(WF_CFG_KEY) || '{}'); } catch (e) { c = {}; } const D0 = (window.WF && window.WF.DATA) || {}; const cur0 = (D0.setup && D0.setup.currency) || D0.currency || 'USD';   // country currency by default
+  return Object.assign({ currency: cur0, dmEmail: '', manager: '', role: '' }, c); }
 function wfCfgSet(p) { const c = Object.assign(wfCfg(), p); try { window.localStorage.setItem(WF_CFG_KEY, JSON.stringify(c)); } catch (e) { /* storage unavailable */ } }
 const CUR = () => (wfCfg().currency || 'USD');
 let WF_DIRTY = false;
@@ -47,12 +48,12 @@ function wfLatestRound(id) {
   return fs.length ? fs[fs.length - 1].round : null;
 }
 function wfDefaultProblem(code, score, lg) {
-  const i = IND_LABELS[code]; const lab = i ? (lg === 'nl' && i.nl ? i.nl : i.l) : code;
-  return (lg === 'nl' ? (score === 0 ? 'Niet behaald: ' : 'Niet volledig: ') : (score === 0 ? 'Not met: ' : 'Not fully met: ')) + String(lab).trim();
+  const i = IND_LABELS[code]; const lab = i ? ((i[lg] || i.l)) : code;
+  return (lg === 'nl' ? (score === 0 ? 'Niet behaald: ' : 'Niet volledig: ') : lg === 'es' ? (score === 0 ? 'No cumplido: ' : 'Parcialmente cumplido: ') : (score === 0 ? 'Not met: ' : 'Not fully met: ')) + String(lab).trim();
 }
 function wfNewRiskRow(b) {
   return { facility_id: b.facility_id, round: b.round, date: b.date, indicator: b.indicator, domain: b.domain || window.WF.CDOM[b.indicator], score: b.score,
-    severity: null, likelihood: null, climate: false, problem_en: wfDefaultProblem(b.indicator, b.score, 'en'), problem_nl: wfDefaultProblem(b.indicator, b.score, 'nl'),
+    severity: null, likelihood: null, climate: false, problem_en: wfDefaultProblem(b.indicator, b.score, 'en'), problem_nl: wfDefaultProblem(b.indicator, b.score, 'nl'), problem_es: wfDefaultProblem(b.indicator, b.score, 'es'),
     consequence_en: null, consequence_nl: null, lik_note_en: null, lik_note_nl: null, obs_en: b.comment_en || b.obs_en || null, obs_nl: b.comment_nl || b.obs_nl || null, team: true };
 }
 function wfNewPlanRow(b) {
