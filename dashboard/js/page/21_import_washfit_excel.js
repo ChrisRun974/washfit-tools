@@ -12,7 +12,7 @@ function parseExcel(arrayBuffer) {
     if (!sheet1) throw new Error('No worksheet found');
     return Promise.all([ssFile ? ssFile.async('string') : Promise.resolve(null), sheet1.async('string')]).then(function(res) {
       var ssXml = res[0], sheetXml = res[1], strings = [];
-      if (ssXml) { (ssXml.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(function(si){ var p=si.match(/<t[^>]*>([^<]*)<\/t>/g)||[]; strings.push(p.map(function(x){return x.replace(/<t[^>]*>/,'').replace(/<\/t>/,'');}).join('').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')); }); }
+      if (ssXml) { (ssXml.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(function(si){ var p=si.match(/<t[^>]*>([^<]*)<\/t>/g)||[]; strings.push(p.map(function(x){return x.replace(/<t[^>]*>/,'').replace(/<\/t>/,'');}).join('').replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')); }); }
       // Fix self-closing <c .../> so the regex doesn't span across cells
       sheetXml = sheetXml.replace(/<c ([^>]*?)\/>/g,'<c $1></c>');
       var rows={},maxRow=0,maxCol=0,cellRe=/<c r="([A-Z]+)(\d+)"([^>]*)>([\s\S]*?)<\/c>/g,cm;
@@ -24,7 +24,7 @@ function parseExcel(arrayBuffer) {
         if(isMatch){ var tp=isMatch[1].match(/<t[^>]*>([^<]*)<\/t>/g)||[]; val=tp.map(function(x){return x.replace(/<t[^>]*>/,'').replace(/<\/t>/,'');}).join(''); }
         else if(vMatch){ if(attrs.indexOf('t="s"')>=0) val=strings[parseInt(vMatch[1])]||''; else val=vMatch[1]; }
         var ci=0; for(var k=0;k<colL.length;k++) ci=ci*26+(colL.charCodeAt(k)-64); ci--;
-        if(!rows[rowN])rows[rowN]={}; rows[rowN][ci]=val.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+        if(!rows[rowN])rows[rowN]={}; rows[rowN][ci]=val.replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
         if(rowN>maxRow)maxRow=rowN; if(ci>maxCol)maxCol=ci;
       }
       var table=[];
@@ -40,7 +40,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
   var ssFile=zip.file('xl/sharedStrings.xml');
   return Promise.all([wbFile.async('string'), ssFile?ssFile.async('string'):Promise.resolve(null)]).then(function(res){
     var wbXml=res[0],ssXml=res[1],strings=[];
-    if(ssXml){ (ssXml.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(function(si){ var p=si.match(/<t[^>]*>([^<]*)<\/t>/g)||[]; strings.push(p.map(function(x){return x.replace(/<t[^>]*>/,'').replace(/<\/t>/,'');}).join('').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')); }); }
+    if(ssXml){ (ssXml.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(function(si){ var p=si.match(/<t[^>]*>([^<]*)<\/t>/g)||[]; strings.push(p.map(function(x){return x.replace(/<t[^>]*>/,'').replace(/<\/t>/,'');}).join('').replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')); }); }
     var sheetRe=/<sheet\b[^>]*name="([^"]*)"[^>]*r:id="([^"]*)"/g,sm,sumRId=null;
     while((sm=sheetRe.exec(wbXml))!==null){ if(/summary.?table|overzichtstabel/i.test(sm[1])){ sumRId=sm[2]; break; } /* English or Dutch WASH FIT workbook */ }
     if(!sumRId) return null;
@@ -60,7 +60,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
           var vMatch=inner.match(/<v>([^<]*)<\/v>/), val='';
           if(vMatch){ if(attrs.indexOf('t="s"')>=0) val=strings[parseInt(vMatch[1])]||''; else val=vMatch[1]; }
           var ci=0; for(var k=0;k<colL.length;k++) ci=ci*26+(colL.charCodeAt(k)-64); ci--;
-          if(!rows[rowN])rows[rowN]={}; rows[rowN][ci]=val.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+          if(!rows[rowN])rows[rowN]={}; rows[rowN][ci]=val.replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
         }
         var domMap={'water':'wscore','sanitation':'sscore','health care waste':'hcwmscore','hand hygiene':'hscore','environmental cleaning':'ecscore','energy':'escore','management':'mscore'};
         var jmpMap={'water':'w_jmp','sanitation':'s_jmp','health care waste':'hcwm_jmp','hand hygiene':'h_jmp','environmental cleaning':'ec_jmp'};
@@ -98,7 +98,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
         // Find sheet xml paths from workbook
         var wbSheetRe=/<sheet\b[^>]*name="([^"]*)"|<Relationships>[\s\S]*?<\/Relationships>/g;
         var sheetNames=[]; var shRe2=/<sheet\b[^>]*name="([^"]*)"/g,shM2;
-        while((shM2=shRe2.exec(wbXml))!==null) sheetNames.push(shM2[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"'));
+        while((shM2=shRe2.exec(wbXml))!==null) sheetNames.push(shM2[1].replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"'));
         var domainPromises=sheetNames.map(function(sn,si){
           if(!dsMap[sn]) return Promise.resolve(null);
           var sf2=zip.file('xl/worksheets/sheet'+(si+1)+'.xml');
@@ -177,7 +177,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
           var rf=zip.file('xl/worksheets/sheet'+(si+1)+'.xml'); if(!rf) return;
           domainPromises.push(rf.async('string').then(function(rx){
             var rxf=rx.replace(/<c ([^>]*?)\/>/g,'<c $1></c>'), cR=/<c r="([A-Z]+)(\d+)"([^>]*)>([\s\S]*?)<\/c>/g, cm3, rd={};
-            var unx=function(v){ return String(v).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'"); };
+            var unx=function(v){ return String(v).replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'"); };
             while((cm3=cR.exec(rxf))!==null){
               var inner3=cm3[4], v3=null, vm3=inner3.match(/<v>([^<]*)<\/v>/);
               if(vm3){ v3=vm3[1]; if(cm3[3].indexOf('t="s"')>=0) v3=strings[parseInt(v3)]||''; }

@@ -504,6 +504,40 @@ async def test_selvania(browser, built, tmp):
     check('Selvania Analyser: same overall score as the Dashboard', o is not None and abs(o - pooled) < 0.051, o)
     w.report(); await pg.close()
 
+async def test_kobo_formats(browser, built, tmp):
+    print('\n9. KoboToolbox export formats')
+    import csv
+    src = os.path.join(ROOT, 'countries', 'demoland', 'kobo_export_Demoland_new_assessments.csv')
+    rows = list(csv.reader(open(src, encoding='utf-8'), delimiter=';'))
+    labels = json.loads(open(os.path.join(ROOT, 'dashboard', 'js', 'page', '25_kobo_form_labels.js'), encoding='utf-8').read().split('const KOBO_FORM_LABELS = ', 1)[1].rstrip().rstrip(';'))
+    lower = {k.lower(): k for k in labels}
+    def write(name, table):
+        path = os.path.join(tmp, name)
+        with open(path, 'w', encoding='utf-8', newline='') as f: csv.writer(f, delimiter=';').writerows(table)
+        return path
+    # group names with "." as separator, as KoboToolbox can export them
+    dots = [['grp_' + str(i // 20) + '.' + h for i, h in enumerate(rows[0])]] + rows[1:]
+    # "Labels" export: question texts as headers, answer texts as values (Dutch where the form has it)
+    def label_of(h):
+        e = labels.get(lower.get(h.lower(), ''), None)
+        return (e['l'][-1] if e and e['l'] else h), e
+    lab = [[label_of(h)[0] for h in rows[0]]]
+    for r in rows[1:]:
+        out = []
+        for h, v in zip(rows[0], r):
+            e = label_of(h)[1]
+            txt = next((k for k, val in (e or {}).get('c', {}).items() if val == v), None) if e else None
+            out.append(txt if txt else v)
+        lab.append(out)
+    async def overall(path):
+        pg = await browser.new_page(); await pg.goto('file://' + built['dashboard']); await pg.wait_for_timeout(600)
+        await pg.locator('#db-add-file').set_input_files(path); await pg.wait_for_timeout(2500)
+        o = await pg.evaluate("window.WF.DATA.facility_scores.map(r => [r.facility, r.overall])"); await pg.close(); return o
+    base = await overall(src)
+    check('Kobo export with field names: %d assessments read' % len(base), len(base) == len(rows) - 1, base)
+    check('Kobo export with "." as group separator: same scores', await overall(write('kobo_dots.csv', dots)) == base)
+    check('Kobo export with labels (Dutch question and answer texts): same scores', await overall(write('kobo_labels.csv', lab)) == base)
+
 # ---------------------------------------------------------------------------------------------
 async def main():
     try:
@@ -521,6 +555,7 @@ async def main():
             await test_dashboard_add(ctx, built['dashboard'], db, tmp)
             await test_country_setup(ctx, built['dashboard'], db, tmp)
             await test_selvania(ctx, built, tmp)
+            await test_kobo_formats(ctx, built, tmp)
             for k in [k for k in built if k.startswith('country_') and not k.endswith('_analyser')]:
                 pg = await ctx.new_page(); w = Watch(pg, k.replace('_', ' ') + ' (empty start)')
                 await pg.goto('file://' + built[k]); await pg.wait_for_timeout(800)

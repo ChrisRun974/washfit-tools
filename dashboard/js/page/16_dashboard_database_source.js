@@ -212,14 +212,14 @@ function dbAddFiles(files) {
 Object.assign(T.en, {
   db_add_t: 'Add assessments', db_add_s: 'For the data manager: add assessments to the data shown, from a KoboToolbox export (one or many facilities), a WASH FIT Excel workbook, or the submission file (.json) sent by a facility. A facility already in the data gets a new round. Then save the data as a new database extract.',
   db_add_drop: 'Drop the files here, or click to choose (.csv, .xlsx, .json)', db_add_ok: '{n} assessment(s) added from {f}.',
-  db_add_none: 'Nothing added from {f}: no new assessment found (it may already be in the data).',
+  db_add_none: 'Nothing added from {f}: no new assessment found. Either it is already in the data, or the file is not a WASH FIT export. From KoboToolbox, the safest choice is: Downloads, type XLS, Value and header format "XML values and headers".',
   db_add_warn: 'Assessments added here are shown at once. Add only assessments you have checked, then save a new database extract to keep them.',
   db_added: 'Added in this session (not yet saved)', db_src_none: 'No data yet: load a database extract or add assessments below', db_src_files: 'Files added in this session', db_dist_q: 'New facility "{f}": choose its district', db_err_sub: 'the submission file has no facility name or date', db_err_add: 'this .json file is not a submission from the WASH FIT Analyser',
 });
 Object.assign(T.nl, {
   db_add_t: 'Beoordelingen toevoegen', db_add_s: 'Voor de databeheerder: voeg beoordelingen toe aan de getoonde gegevens, uit een KoboToolbox-export (een of meer faciliteiten), een WASH FIT Excel-werkmap, of het indieningsbestand (.json) dat een faciliteit stuurt. Een faciliteit die al in de gegevens staat, krijgt een nieuwe ronde. Sla daarna de gegevens op als nieuw database-uittreksel.',
   db_add_drop: 'Sleep de bestanden hierheen, of klik om te kiezen (.csv, .xlsx, .json)', db_add_ok: '{n} beoordeling(en) toegevoegd uit {f}.',
-  db_add_none: 'Niets toegevoegd uit {f}: geen nieuwe beoordeling gevonden (misschien al in de gegevens).',
+  db_add_none: 'Niets toegevoegd uit {f}: geen nieuwe beoordeling gevonden. Ofwel staat ze al in de gegevens, ofwel is het bestand geen WASH FIT-export. Vanuit KoboToolbox is de veiligste keuze: Downloads, type XLS, Value and header format "XML values and headers".',
   db_add_warn: 'Hier toegevoegde beoordelingen worden meteen getoond. Voeg alleen gecontroleerde beoordelingen toe en sla daarna een nieuw database-uittreksel op om ze te bewaren.',
   db_added: 'Toegevoegd in deze sessie (nog niet opgeslagen)', db_src_none: 'Nog geen gegevens: laad een database-uittreksel of voeg hieronder beoordelingen toe', db_src_files: 'Bestanden toegevoegd in deze sessie', db_dist_q: 'Nieuwe faciliteit "{f}": kies het district', db_err_sub: 'het indieningsbestand heeft geen naam of datum van de faciliteit', db_err_add: 'dit .json-bestand is geen indiening uit de WASH FIT Analyser',
 });

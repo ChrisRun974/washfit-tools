@@ -30,8 +30,53 @@ const toNum = (v) => { if (v == null || v === '') return null; const x = parseFl
 const toJmp = (v) => { const s = String(v || '').toLowerCase(); if (!s.trim()) return null; if (/safe|seguro|veilig/.test(s)) return 'safe'; if (/adv|avanz|gevord/.test(s)) return 'adv'; if (/^no|none|geen|sin |sem |no service/.test(s)) return 'none'; if (/limit|beperkt/.test(s)) return 'lim'; if (/basi|básic|basis/.test(s)) return 'basic'; return null; };
 const toScore = (v) => { const s = String(v ?? '').trim().toLowerCase(); if (s === '') return null; if (/^[012](\.0+)?$/.test(s)) return Number(s[0]); if (/^0__/.test(s)) return 0; if (/not|non|no |rojo|red|rood/.test(s)) return 0; if (/part|yellow|geel|amar/.test(s)) return 1; if (/met|yes|green|groen|verde|cumpl|atend/.test(s)) return 2; return null; };
 const toDate = (v) => { const s = String(v || '').trim(); let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; const n = Number(s); if (n > 30000 && n < 60000) return new Date(Date.UTC(1899, 11, 30) + n * 864e5).toISOString().slice(0, 10); return new Date().toISOString().slice(0, 10); };
+/* KoboToolbox exports come in several formats. Bring them to the one ingest() reads:
+ * - group separator "." or ":" in the column names ("group_x.W_1a") becomes "/";
+ * - an export made with "Labels" (question texts as headers, answer texts as values)
+ *   is turned back into field names and scores with KOBO_FORM_LABELS (25_kobo_form_labels.js).
+ * Returns the number of columns renamed from a label. */
+function koboNormalizeTable(table) {
+  if (!table || !table[0] || typeof KOBO_FORM_LABELS === 'undefined') return 0;
+  const nl = (s, cut = 48) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/<[^>]+>|\*\*/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, cut).trim();
+  // a label can belong to several fields (same text in two questions): keep them in form order
+  const byLabel = {};
+  Object.entries(KOBO_FORM_LABELS).forEach(([name, e]) => e.l.forEach((l) => { (byLabel[l] = byLabel[l] || []).push(name); }));
+  const hdr = table[0]; let renamed = 0;
+  const taken = new Set(hdr.map((h) => String(h || '').trim().split(/[/.:]/).pop().toLowerCase()));
+  const setName = (j, name) => {
+    hdr[j] = name; taken.add(name.toLowerCase()); renamed++;
+    const ch = KOBO_FORM_LABELS[name].c; const keys = Object.keys(ch);
+    if (!keys.length) return;
+    for (let i = 1; i < table.length; i++) {
+      const v = String(table[i][j] ?? '').trim();
+      if (v === '' || /^[012](\.0+)?$/.test(v)) continue;
+      const n = nl(v, 90); const k = n in ch ? n : keys.find((x) => x.startsWith(n) || n.startsWith(x));
+      if (k) table[i][j] = ch[k];
+    }
+  };
+  const later = [];
+  hdr.forEach((h0, j) => {
+    const h = String(h0 || '').trim();
+    if (/^[\w-]+([.:][\w-]+)+$/.test(h)) { hdr[j] = h.replace(/[.:]/g, '/'); return; }
+    if (!/\s/.test(h)) return;                                   // already a field name
+    const parts = h.split('/'); const last = parts[parts.length - 1].trim();
+    const cands = byLabel[nl(h)] || byLabel[nl(last)];
+    const name = cands && cands.find((c) => !taken.has(c.toLowerCase()));
+    if (name) setName(j, name); else if (!cands) later.push([j, last]);
+  });
+  // last resort: a question text that starts with the indicator code ("W_1a An improved ..."),
+  // only for codes no other column has taken
+  later.forEach(([j, last]) => {
+    const m = last.match(/^((?:W|S|HCWM|H|EC|E|M)_\d+[ab]?)\s/i); if (!m) return;
+    const name = Object.keys(KOBO_FORM_LABELS).find((k) => k.toLowerCase() === m[1].toLowerCase());
+    if (name && !taken.has(name.toLowerCase())) setName(j, name);
+  });
+  return renamed;
+}
 function ingest(table, country, fileName, province) {
   const W = window.WF;
+  koboNormalizeTable(table);   // other KoboToolbox export formats (labels, "." separator)
   // country setup (Dashboard): rename columns named differently in the national form, note what was found
   W._lastKoboCheck = typeof setupKoboHeaders === 'function' ? setupKoboHeaders(table) : null;
   const UNUSED = typeof setupUnused === 'function' ? setupUnused() : new Set();   // indicators not used in this country
