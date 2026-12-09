@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WASH FIT Analyser and Dashboard</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #1d2b3a; background: #f4f6f9; margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 28px; margin: 0 0 6px; color: #1f3864; }
+  .lead { color: #4a5a6a; margin: 0 0 28px; line-height: 1.5; }
+  h2 { font-size: 18px; margin: 32px 0 12px; color: #1f3864; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  a.card { display: block; background: #fff; border: 1px solid #dde3ea; border-top: 4px solid #1cabe2; border-radius: 8px; padding: 16px 18px; text-decoration: none; color: inherit; }
+  a.card:hover { border-color: #1cabe2; }
+  a.card strong { display: block; font-size: 16px; margin-bottom: 6px; color: #1f3864; }
+  a.card span { font-size: 14px; color: #4a5a6a; line-height: 1.45; }
+  ul { line-height: 1.8; padding-left: 20px; }
+  a { color: #0b6fa4; }
+  footer { margin-top: 40px; font-size: 13px; color: #6b7a89; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WASH FIT Analyser and Dashboard</h1>
+  <p class="lead">Two free tools for WASH FIT (Water and Sanitation for Health Facility Improvement Tool): the Analyser for each health care facility, and the Dashboard for district and national levels. Each tool is a single HTML file that runs in a web browser, online or offline. No data leave your computer.</p>
+
+  <h2>Try the demonstration (fictitious data)</h2>
+  <div class="grid">
+    <a class="card" href="dist/Demoland/WASH_FIT_Dashboard_Demoland.html"><strong>Dashboard, Demoland</strong><span>District and national views of 14 fictitious facilities with two assessment rounds: scores, risks, plans and budgets, follow-up, JMP service levels.</span></a>
+    <a class="card" href="dist/Demoland/WASH_FIT_Analyser_Demoland.html"><strong>Analyser, Demoland</strong><span>Facility level. Load one of the demonstration workbooks from the <em>demo</em> folder to see the results, risk assessment and improvement plan.</span></a>
+  </div>
+
+  <h2>Blank tools, ready to adapt</h2>
+  <div class="grid">
+    <a class="card" href="dist/WASH_FIT_Dashboard.html"><strong>Dashboard (blank)</strong><span>Opens empty and asks for a database extract, KoboToolbox exports or WASH FIT Excel files.</span></a>
+    <a class="card" href="dist/WASH_FIT_Analyser.html"><strong>Analyser (blank)</strong><span>Opens on the import page. Holds no data.</span></a>
+  </div>
+
+  <h2>Files and guides</h2>
+  <ul>
+    <li><a href="https://github.com/ChrisRun974/washfit-tools/tree/main/demo">Demonstration files</a>: WASH FIT Excel workbooks and a database extract for Demoland</li>
+    <li><a href="https://github.com/ChrisRun974/washfit-tools/blob/main/README.md">README</a>: what is in the package, how the tools work</li>
+    <li><a href="https://github.com/ChrisRun974/washfit-tools/blob/main/GUIDE_country_dashboard.md">Guide: create a country dashboard</a>, step by step</li>
+    <li><a href="https://github.com/ChrisRun974/washfit-tools/blob/main/GUIDE_code.md">Guide to the code</a>: where each view is drawn and how to change it</li>
+    <li><a href="https://github.com/ChrisRun974/washfit-tools/archive/refs/heads/main.zip">Download everything (zip)</a></li>
+  </ul>
+
+  <footer>Developed by Christophe Valingot for the UNICEF Latin America and Caribbean Regional Office (LACRO), 2026. Copyright (c) 2026 UNICEF. Code under the MIT licence, documentation and templates under CC BY 4.0. Demoland is a fictitious country; its data are invented.</footer>
+</main>
+</body>
+</html>
