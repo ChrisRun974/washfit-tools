@@ -49,7 +49,7 @@ Change `RK_HIGH` and `RK_MED` in `js/page/08_step3_risk_assessment.js`, in both 
 
 ### Change a title or an explanation under a card
 
-Every text is in `js/page/02_translations_en_nl.js`, under `en:` and `nl:`, and in `T.es` (Spanish) at the end of the file. The card heading keys are in `template.html`. For example, `data-i18n="c_nheat"` is the heading of the national heatmap, and `c_nheat_s` is the line under it. Change the text for both languages.
+Every text is in `js/page/02_translations_en_nl.js`, under `en:` and `nl:`, and in `T.es` (Spanish) and `T.fr` (French) at the end of the file. The card heading keys are in `template.html`. For example, `data-i18n="c_nheat"` is the heading of the national heatmap, and `c_nheat_s` is the line under it. Change the text for both languages.
 
 ### Add a language
 

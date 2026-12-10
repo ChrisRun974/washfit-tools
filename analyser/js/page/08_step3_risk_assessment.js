@@ -151,7 +151,7 @@ function renderRisk(id) {
     if (editing) {
       const pi = el('input', 'rk-in rk-in-prob'); pi.type = 'text'; pi.value = lt(r, 'problem') || '';
       pi.setAttribute('aria-label', t('rk_gap') + ' ' + codeTxt(r.indicator));
-      pi.addEventListener('change', () => save(r, { problem_en: pi.value, problem_nl: pi.value, problem_es: pi.value }));
+      pi.addEventListener('change', () => save(r, { problem_en: pi.value, problem_nl: pi.value, problem_es: pi.value, problem_fr: pi.value }));
       tx.appendChild(pi);
     } else tx.appendChild(el('div', 'rk-prob', lt(r, 'problem')));
     const meta = el('div', 'rk-meta');
