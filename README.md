@@ -116,7 +116,7 @@ A Dashboard database extract is a JSON file with `"schema": "washfit-database/1"
 | Country, health system levels, official facility list, coverage | The country setup workbook (see GUIDE_country_dashboard.md), loaded in the Dashboard. No code change is needed. |
 | Country name and banner of a country build | `countries/<country>/settings.json` and the files placed in that folder |
 | Indicators not used, named differently, or added by the country | Sheet 3 of the country setup workbook; added indicators need no code change |
-| Languages | `js/page/02_translations_en_nl.js` (English and Dutch; Spanish in `T.es` at the end of the file, indicator wording in `IND_LABELS_ES`). Copy the `en` block under a new language code, translate it, then allow the code in `lang()` (module 03) and add a button in `template.html`. |
+| Languages | `js/page/02_translations_en_nl.js` (English and Dutch; Spanish in `T.es` and French in `T.fr` at the end of the file, indicator wording in `IND_LABELS_ES` and `IND_LABELS_FR`). Copy the `en` block under a new language code, translate it, then allow the code in `lang()` (module 03) and add a button in `template.html`. |
 | Risk thresholds | `RK_HIGH` and `RK_MED` in `js/page/08_step3_risk_assessment.js` |
 | Currency | `CUR()` and `wfCfg` in `js/page/10_editing_steps3_4.js` |
 | Colours, fonts | `css/01_theme.css` |
@@ -166,6 +166,7 @@ When a rule changes on purpose (for example the risk thresholds), update the mat
 - National indicators: a country can add indicators in its setup workbook. They are read from KoboToolbox, scored in their domain and shown in the views, with no code change.
 - The country is one setting (`WF.COUNTRY`). Texts, logo and map specific to the pilot country were removed.
 - The risk thresholds are defined in one place.
+- French (December 2026): interface in French (button FR) with a French banner; indicator wording adapted from the WHO WASH FIT French guide (2nd edition, Annex 2). Exports to Excel remain in English, Dutch or Spanish, and French WASH FIT workbooks are not yet read by the importer.
 - Spanish (December 2026): interface in Spanish (button ES), indicator wording from the official WHO WASH FIT Spanish workbook (2nd edition), Spanish workbook export, and import of WASH FIT workbooks in Spanish. The default currency is the one of the country setup. Import fixes: the totals row under each domain table was counted as an indicator when it equalled 0, 1 or 2; workbooks saved by other programs (relationship attributes in another order, absolute targets) were not read. Country builds accept an optional "tag" in settings.json to name the output folder. The Suriname note on facilities reached by boat was removed from the district view.
 - Unused code from earlier prototypes was removed: about 20 functions and constants, 2 calculations, 110 to 120 unused interface texts in each language, and an unused copy of the Excel template. The views are pixel-identical before and after, and the tests pass.
 - The Dashboard's Database page can add assessments from a KoboToolbox export, a WASH FIT Excel workbook or a submission file. A facility already in the data gets a new round; a new facility is asked for its district.

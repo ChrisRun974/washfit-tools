@@ -27,7 +27,7 @@ function dsScope(level) {
   const units = level === 'district' ? fl.map((f) => ({ key: f.facility_id, label: f.facility, f })) : [...new Set(fl.map((f) => f.district))].map((d) => ({ key: d, label: d }));
   return { level, dist, fl, risks, plan, unitOf, units };
 }
-const gapLabel = (code) => { const g = (window.WF.DATA.gap_labels || {})[code]; return g && lang() !== 'es' ? (lang() === 'nl' && g[1] ? g[1] : g[0]) : t('ds_gap_nm', { l: indLabel(code) }); };
+const gapLabel = (code) => { const g = (window.WF.DATA.gap_labels || {})[code]; return g && lang() !== 'es' && lang() !== 'fr' ? (lang() === 'nl' && g[1] ? g[1] : g[0]) : t('ds_gap_nm', { l: indLabel(code) }); };
 const dsLvl = (r) => { const v = r.severity + r.likelihood; return v >= RK_HIGH ? 'high' : v >= RK_MED ? 'med' : 'low'; };
 function dsCard(id, title, sub) {
   const c = el('div', 'wf-card ds-card'); c.id = id;

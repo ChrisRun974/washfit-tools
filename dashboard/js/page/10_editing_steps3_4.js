@@ -49,11 +49,11 @@ function wfLatestRound(id) {
 }
 function wfDefaultProblem(code, score, lg) {
   const i = IND_LABELS[code]; const lab = i ? ((i[lg] || i.l)) : code;
-  return (lg === 'nl' ? (score === 0 ? 'Niet behaald: ' : 'Niet volledig: ') : lg === 'es' ? (score === 0 ? 'No cumplido: ' : 'Parcialmente cumplido: ') : (score === 0 ? 'Not met: ' : 'Not fully met: ')) + String(lab).trim();
+  return (lg === 'nl' ? (score === 0 ? 'Niet behaald: ' : 'Niet volledig: ') : lg === 'es' ? (score === 0 ? 'No cumplido: ' : 'Parcialmente cumplido: ') : lg === 'fr' ? (score === 0 ? 'Non atteint : ' : 'Partiellement atteint : ') : (score === 0 ? 'Not met: ' : 'Not fully met: ')) + String(lab).trim();
 }
 function wfNewRiskRow(b) {
   return { facility_id: b.facility_id, round: b.round, date: b.date, indicator: b.indicator, domain: b.domain || window.WF.CDOM[b.indicator], score: b.score,
-    severity: null, likelihood: null, climate: false, problem_en: wfDefaultProblem(b.indicator, b.score, 'en'), problem_nl: wfDefaultProblem(b.indicator, b.score, 'nl'), problem_es: wfDefaultProblem(b.indicator, b.score, 'es'),
+    severity: null, likelihood: null, climate: false, problem_en: wfDefaultProblem(b.indicator, b.score, 'en'), problem_nl: wfDefaultProblem(b.indicator, b.score, 'nl'), problem_es: wfDefaultProblem(b.indicator, b.score, 'es'), problem_fr: wfDefaultProblem(b.indicator, b.score, 'fr'),
     consequence_en: null, consequence_nl: null, lik_note_en: null, lik_note_nl: null, obs_en: b.comment_en || b.obs_en || null, obs_nl: b.comment_nl || b.obs_nl || null, team: true };
 }
 function wfNewPlanRow(b) {
