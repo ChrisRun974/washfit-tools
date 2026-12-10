@@ -142,11 +142,11 @@ The script rebuilds both tools and opens them in a headless browser with the dem
 - **Build:** both tools build, the build is reproducible, `dist/` is up to date, and nothing is loaded from the internet.
 - **Dashboard:** it opens empty on the database page, loads the demo database, and opens every view at national, district and facility level.
 - **Figures:** district and national averages for every domain, coverage, high, medium and low risk counts, plan counts, the share of own means and the external funding scenario. Each is recomputed in Python, independently of the tool, and compared with what the Dashboard computes and shows.
-- **Analyser:** import of a WASH FIT Excel (scores, risk ratings, actions and selection match the database), export to the English, Dutch and Spanish workbooks followed by re-import with identical results, and the comparison of two assessments.
+- **Analyser:** import of a WASH FIT Excel (scores, risk ratings, actions and selection match the database), export to the English, Dutch, Spanish and French workbooks followed by re-import with identical results, and the comparison of two assessments.
 - **Country setup:** the Demoland setup workbook is loaded. The checks cover the official facility list, other names, coverage, Kobo columns renamed, unused indicators left out of the scores, unknown names linked to a facility, the setup kept in the extract, and another level shown. Each country folder builds and opens empty.
 - **Country builds:** Selvania, the fictional country of the guide, is checked end to end. The checks cover three levels, indicators removed, renamed and added, two KoboToolbox exports, and the same scores in the Dashboard and the Analyser.
 - **Adding assessments:** the data manager adds a KoboToolbox export and a submission file in the Dashboard. A known facility gets a new round, a new facility is asked for its district, nothing is added twice, and the new extract holds everything.
-- **Languages:** no untranslated text in English, Dutch or Spanish.
+- **Languages:** no untranslated text in English, Dutch, Spanish or French.
 - **Privacy:** no request leaves the computer during any of these steps.
 
 When a rule changes on purpose (for example the risk thresholds), update the matching constant at the top of `tests/run_tests.py` too.
@@ -166,7 +166,7 @@ When a rule changes on purpose (for example the risk thresholds), update the mat
 - National indicators: a country can add indicators in its setup workbook. They are read from KoboToolbox, scored in their domain and shown in the views, with no code change.
 - The country is one setting (`WF.COUNTRY`). Texts, logo and map specific to the pilot country were removed.
 - The risk thresholds are defined in one place.
-- French (December 2026): interface in French (button FR) with a French banner; indicator wording adapted from the WHO WASH FIT French guide (2nd edition, Annex 2). Exports to Excel remain in English, Dutch or Spanish, and French WASH FIT workbooks are not yet read by the importer.
+- French (December 2026): interface in French (button FR) with a French banner; indicator wording adapted from the WHO WASH FIT French guide (2nd edition, Annex 2). French workbook export (button FR in the export window; tab names and fixed texts in `FR_XL_TABS`, `FR_XL_TEXT`, a working translation aligned on the WHO French guide wording) and import of WASH FIT workbooks in French.
 - Spanish (December 2026): interface in Spanish (button ES), indicator wording from the official WHO WASH FIT Spanish workbook (2nd edition), Spanish workbook export, and import of WASH FIT workbooks in Spanish. The default currency is the one of the country setup. Import fixes: the totals row under each domain table was counted as an indicator when it equalled 0, 1 or 2; workbooks saved by other programs (relationship attributes in another order, absolute targets) were not read. Country builds accept an optional "tag" in settings.json to name the output folder. The Suriname note on facilities reached by boat was removed from the district view.
 - Unused code from earlier prototypes was removed: about 20 functions and constants, 2 calculations, 110 to 120 unused interface texts in each language, and an unused copy of the Excel template. The views are pixel-identical before and after, and the tests pass.
 - The Dashboard's Database page can add assessments from a KoboToolbox export, a WASH FIT Excel workbook or a submission file. A facility already in the data gets a new round; a new facility is asked for its district.

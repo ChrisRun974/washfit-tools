@@ -1224,3 +1224,4 @@ T.fr = {
 };
 T.en.export_fr = 'French workbook (FR)'; T.nl.export_fr = 'Franse werkmap (FR)'; T.es.export_fr = 'Libro en francés (FR)';
 Object.assign(T.fr, {"title": "WASH FIT Dashboard", "c_jmp1_s": "Score par domaine lors de la dernière évaluation (% du maximum de points). Les niveaux de service JMP sont présentés aux niveaux district et national.", "c_plan_s": "Une solution proposée, avec une estimation de coût, pour chaque problème noté à l'étape 3. ✓ = action retenue par le responsable de l'établissement dans le plan validé ; elle ne peut pas être modifiée ici, seulement dans le fichier WASH FIT de l'établissement. Court terme = gains rapides dans les 6 mois, moyen terme = dans l'année ; moyens propres (établissement + communauté) ou financement externe."});
+T.fr.export_fr = 'Classeur en français (FR)'; T.fr.export_en = 'Classeur en anglais'; T.fr.export_nl = 'Classeur en néerlandais (NL)';

@@ -42,7 +42,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
     var wbXml=res[0],ssXml=res[1],strings=[];
     if(ssXml){ (ssXml.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(function(si){ var p=si.match(/<t[^>]*>([^<]*)<\/t>/g)||[]; strings.push(p.map(function(x){return x.replace(/<t[^>]*>/,'').replace(/<\/t>/,'');}).join('').replace(/&#(\d+);/g,function(_,n){return String.fromCodePoint(+n);}).replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16));}).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')); }); }
     var sheetRe=/<sheet\b[^>]*name="([^"]*)"[^>]*r:id="([^"]*)"/g,sm,sumRId=null;
-    while((sm=sheetRe.exec(wbXml))!==null){ if(/summary.?table|overzichtstabel|cuadro.?recapitulativo/i.test(sm[1])){ sumRId=sm[2]; break; } /* English, Dutch or Spanish WASH FIT workbook */ }
+    while((sm=sheetRe.exec(wbXml))!==null){ if(/summary.?table|overzichtstabel|cuadro.?recapitulativo|tableaux?.?de.?synth/i.test(sm[1])){ sumRId=sm[2]; break; } /* English, Dutch or Spanish WASH FIT workbook */ }
     if(!sumRId) return null;
     var relsFile=zip.file('xl/_rels/workbook.xml.rels');
     if(!relsFile) return null;
@@ -101,7 +101,8 @@ function parseWashFitExcelFromZip(zip, fileName) {
         // Spanish WHO WASH FIT workbook (and small variants such as "1. Agua"): match on the
         // sheet number and the first word, accents and punctuation ignored.
         var ES_SHEETS=[['1','agua','w'],['2','saneamiento','s'],['3','desechos','hcwm'],['4','higiene','h'],
-                       ['5','limpieza','ec'],['6','energia','en'],['7','gestion','mg']];
+                       ['5','limpieza','ec'],['6','energia','en'],['7','gestion','mg'],
+                       ['1','eau','w'],['2','assainissement','s'],['3','dechets','hcwm'],['4','hygiene','h'],['5','nettoyage','ec'],['6','energie','en']]; /* Spanish, then French */
         var normSheet=function(n){ return String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(); };
         var sheetKey=function(n){ if(dsMap[n]) return dsMap[n]; var m=normSheet(n).match(/^(\d) ([a-z]+)/); if(!m) return null;
           for(var q=0;q<ES_SHEETS.length;q++){ if(ES_SHEETS[q][0]===m[1]&&ES_SHEETS[q][1]===m[2]) return ES_SHEETS[q][2]; } return null; };
@@ -188,7 +189,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
         // Step 3 risk scores: tab 'Steps 3-5' — col B indicator, D score, E problem, F risk description, G severity, H likelihood
         window.WF._pendingRisk=null;
         sheetNames.forEach(function(sn,si){
-          if(!/steps?\s*3\s*[-–]\s*5|stappen\s*3\s*[-–]\s*5|(tareas|pasos)\s*3\s*(a|[-–])\s*5/i.test(sn)) return;
+          if(!/steps?\s*3\s*[-–]\s*5|stappen\s*3\s*[-–]\s*5|(tareas|pasos)\s*3\s*(a|[-–])\s*5|[eé]tapes?\s*3\s*(a|à|[-–])\s*5/i.test(sn)) return;
           var rf=zip.file('xl/worksheets/sheet'+(si+1)+'.xml'); if(!rf) return;
           domainPromises.push(rf.async('string').then(function(rx){
             var rxf=rx.replace(/<c ([^>]*?)\/>/g,'<c $1></c>'), cR=/<c r="([A-Z]+)(\d+)"([^>]*)>([\s\S]*?)<\/c>/g, cm3, rd={};
@@ -211,7 +212,7 @@ function parseWashFitExcelFromZip(zip, fileName) {
               out.push({indicator:code,score:parseFloat(q[3]),severity:isNaN(sv)?null:Math.max(0,Math.min(10,sv)),likelihood:isNaN(lk)?null:Math.max(0,Math.min(10,lk)),
                 problem:String(q[4]||'').trim(),consequence:String(q[5]||'').trim(),na:naP,
                 action:act,target:q[10],resText:String(q[11]||'').trim(),resp:String(q[12]||'').trim(),spent:parseFloat(String(q[13]||'').replace(/[^0-9.]/g,'')),
-                sel:String(q[22]==null?'':q[22]).trim(),status:String(q[14]||'').trim(),why:String(q[18]||'').trim().replace(/^(why selected|rationale|justificaci[oó]n):\s*/i,''),tf:String(q[19]||'').trim(),fund:String(q[20]||'').trim(),budget:q[21]});
+                sel:String(q[22]==null?'':q[22]).trim(),status:String(q[14]||'').trim(),why:String(q[18]||'').trim().replace(/^(why selected|rationale|justificaci[oó]n|justification)\s*:\s*/i,''),tf:String(q[19]||'').trim(),fund:String(q[20]||'').trim(),budget:q[21]});
             });
             if(out.length) window.WF._pendingRisk=out;
             return null;
@@ -325,13 +326,13 @@ function processTable(tableOrPromise, fileName) {
         if(r.action){
           var tgt=wfYM(r.target), months=null;
           if(tgt&&f0.date){ months=(+tgt.slice(0,4)-+String(f0.date).slice(0,4))*12+(+tgt.slice(5,7)-+String(f0.date).slice(5,7)); }
-          var tf=/medium|middel|long|lang|mediano|largo/i.test(r.tf)?'mt':/quick|snel|short|kort|corto|r[aá]pid/i.test(r.tf)?'st':(months==null||months<=6?'st':'mt');
-          var fu=/extern/i.test(r.fund)?'ext':/communit|gemeensch|facilit|hcf|eigen|poli|own|local|comunidad|establecimiento|propio/i.test(r.fund)?'loc':(/extern|donor|ministr|MoH|BOG|unicef|head office|hoofdkantoor/i.test(r.resText)?'ext':'loc');
+          var tf=/medium|middel|long|lang|mediano|largo|moyen/i.test(r.tf)?'mt':/quick|snel|short|kort|corto|r[aá]pid|court/i.test(r.tf)?'st':(months==null||months<=6?'st':'mt');
+          var fu=/extern/i.test(r.fund)?'ext':/communit|gemeensch|facilit|hcf|eigen|poli|own|local|comunidad|establecimiento|propio|communaut|propres|tablissement/i.test(r.fund)?'loc':(/extern|donor|ministr|MoH|BOG|unicef|head office|hoofdkantoor/i.test(r.resText)?'ext':'loc');
           var bud=parseFloat(String(r.budget==null?'':r.budget).replace(/[^0-9.]/g,''));
           if(isNaN(bud)){ var mm=String(r.resText).match(/(?:USD|US\$|\$|SRD)\s*([0-9][0-9.,]*)/i); bud=mm?parseFloat(mm[1].replace(/,/g,'')):null; }
           window.WF.DATA.improvement_plan.push({facility_id:f0.facility_id,round:f0.round,date:f0.date,indicator:r.indicator,domain:window.WF.CDOM[r.indicator]||'',
             action_en:r.action,action_nl:r.action,horizon:tf,funding:fu,budget:bud,target:tgt,responsible_en:r.resp||null,responsible_nl:r.resp||null,
-            status:r.status||'Not yet started',spent:isNaN(r.spent)?0:r.spent,why_en:r.why||null,why_nl:r.why||null,selected:!/^(no|nee|n|0|false)$/i.test(r.sel)});
+            status:r.status||'Not yet started',spent:isNaN(r.spent)?0:r.spent,why_en:r.why||null,why_nl:r.why||null,selected:!/^(no|nee|n|0|false|non)$/i.test(r.sel)});
         }
         if(!r.na&&(r.severity==null||r.likelihood==null)) return;
         window.WF.DATA.risk_scores=window.WF.DATA.risk_scores.filter(function(x){ return !(x.facility_id===f0.facility_id&&String(x.round)===String(f0.round)&&x.indicator===r.indicator); });

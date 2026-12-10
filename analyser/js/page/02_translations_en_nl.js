@@ -1161,3 +1161,4 @@ T.fr = {
 "su_added": "Indicateurs nationaux ajoutés par le pays, trouvés et notés : {l}."
 };
 T.en.export_fr = 'French workbook (FR)'; T.nl.export_fr = 'Franse werkmap (FR)'; T.es.export_fr = 'Libro en francés (FR)';
+T.fr.export_fr = 'Classeur en français (FR)'; T.fr.export_en = 'Classeur en anglais'; T.fr.export_nl = 'Classeur en néerlandais (NL)';

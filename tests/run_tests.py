@@ -335,6 +335,25 @@ async def test_analyser(browser, html, db, tmp):
           (s4['risks'], s4['plan'], s4['sel']) == (s['risks'], s['plan'], s['sel']), (s4['risks'], s4['plan'], s4['sel']))
     w.report(); await pg.close()
 
+    # French interface and workbook: export then re-import
+    pg, w = await analyser_import(browser, html, [out], 'analyser (French)')
+    await click_text(pg, 'FR'); await pg.locator('#tab-summary').click(); await pg.wait_for_timeout(600)
+    keys = await raw_keys(pg)
+    check('analyser in French: no untranslated keys', not keys, keys)
+    await pg.locator('#s-export-btn').click(); await pg.wait_for_timeout(300)
+    async with pg.expect_download() as dl:
+        await pg.locator('#wf-export-modal .wf-export-lang-btn').nth(3).click()
+    d = await dl.value; out_fr = os.path.join(tmp, 'fr', d.suggested_filename); os.makedirs(os.path.dirname(out_fr), exist_ok=True); await d.save_as(out_fr)
+    w.report(); await pg.close()
+    pg, w = await analyser_import(browser, html, [out_fr], 'analyser (French workbook)')
+    s5 = await facility_state(pg)
+    diff = [] if s5['f'] is None else [(k, s5['f'].get(k), s['f'].get(k)) for k in D if s5['f'].get(k) != s['f'].get(k)]
+    check('French workbook export then re-import: same scores', s5['f'] is not None and not diff, diff or 'nothing imported from ' + os.path.basename(out_fr))
+    check('French workbook export then re-import: same risks, actions and selection',
+          (s5['risks'], s5['plan'], s5['sel']) == (s['risks'], s['plan'], s['sel']), (s5['risks'], s5['plan'], s5['sel']))
+    w.report(); await pg.close()
+
+
     # comparison of two assessments
     pg, w = await analyser_import(browser, html, [XL_R1, XL_R2], 'analyser (compare)', compare=True)
     await pg.get_by_text('Show the comparison', exact=False).first.click(); await pg.wait_for_timeout(1200)
