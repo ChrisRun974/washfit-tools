@@ -45,8 +45,8 @@ function wfPatchSteps(xml, indicatorMap, ctx) {
   const plan = new Map(D.improvement_plan.filter(inR).map((r) => [r.indicator, r]));
   const score = new Map(D.indicator_scores.filter(inR).map((r) => [r.indicator, r.score]));
   const SEL = plSelSet(id, rnd);
-  const ES = window.WF._xlLang === 'es', L = (en, es) => (ES ? es : en);
-  const tx = (o, k) => (ES ? (o[k + '_es'] || o[k + '_en'] || o[k + '_nl']) : (o[k + '_en'] || o[k + '_nl'])) || '';
+  const XLL = window.WF._xlLang, ES = XLL === 'es' || XLL === 'fr', L = (en, es) => (XLL === 'fr' ? (FR_XL_L[en] ?? es) : XLL === 'es' ? es : en);
+  const tx = (o, k) => (ES ? (o[k + '_' + XLL] || o[k + '_en'] || o[k + '_nl']) : (o[k + '_en'] || o[k + '_nl'])) || '';
   const fileRows = {}; Object.entries(indicatorMap).forEach(([f, rs]) => { fileRows[f] = new Map(rs.map(([n, c]) => [n, c])); });
   // headers
   xml = wfPatchRow(xml, 1, { T: { t: 's', v: L('Step 4 — planning tags read by the WASH FIT Analyser', 'Tarea 4: etiquetas de planificación leídas por el Analizador WASH FIT') } });
@@ -85,7 +85,7 @@ function wfPatchSteps(xml, indicatorMap, ctx) {
       T: hasAct ? { t: 's', v: p.horizon === 'mt' ? L('Medium term', 'Mediano plazo') : L('Short term (quick win)', 'Corto plazo (solución rápida)') } : null,
       U: hasAct ? { t: 's', v: p.funding === 'ext' ? L('External funding', 'Financiamiento externo') : L('Facility + community', 'Establecimiento + comunidad') } : null,
       V: hasAct && p.budget != null ? { t: 'n', v: p.budget } : null,
-      W: hasAct ? { t: 's', v: inPlan ? L('Yes', 'Sí') : 'No' } : null,
+      W: hasAct ? { t: 's', v: inPlan ? L('Yes', 'Sí') : L('No', 'No') } : null,
     };
     Object.keys(cells).forEach((k) => { if (cells[k] === undefined) delete cells[k]; });
     return cells;
